@@ -1,0 +1,7 @@
+= https://github.com/kennytilton/matrix/wiki/01-Cells[Cells]
+
+== Integrity
+
+* https://github.com/kennytilton/matrix/wiki/Unfinished-business-handling[Unfinished business]
+
+= https://github.com/kennytilton/matrix/wiki/Model[Model]
