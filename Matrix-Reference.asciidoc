@@ -10,5 +10,11 @@ For the curious, the CLJC version went first, ported from the Common Lisp origin
 
 == Live examples
 
-* SimpleJX (JS) write-up with embedded Code Sandbox exampes https://tilton.medium.com/simplejx-aweb-un-framework-e9b59c12dcff[on Medium]
+* SimpleJX (JS) https://tilton.medium.com/simplejx-aweb-un-framework-e9b59c12dcff[write-up] with embedded Code Sandbox examples
 * In-depth Matrix (JS) CodePen.io Matrix https://codepen.io/kennytilton/pen/mXQNYR[app within an app]
+* Actual live https://kennytilton.github.io/whoishiring/["AskHN Who's Hiring?"] JS Web app. Code https://github.com/kennytilton/whoshiring[here].
+
+== Working repos
+
+* https://github.com/kennytilton/mxtodomvc[TodoMVC]. CLJS. README is an extensive narrative Matrix intro.
+* A TodoMVC derivative including AJAX requests, CLJS https://github.com/kennytilton/matrix/tree/master/cljs/rxtrak[rxTrak]
