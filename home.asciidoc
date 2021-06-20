@@ -1,8 +1,44 @@
-=== About
+== Matrix
 
+_Synopsis_: Matrix a mature, stable reactive extension to Common Lisp, JS, or Clojure/ClojureScript allowing one to create instances/objects/maps with property values determined by instance-specific formulas. It is useful for any application involving an interesting amount of long-lived state and a stream of unpredictable inputs. Two examples are any GUI-based application and a RoboCup client (trying to simulate a soccer player given a stream of sensory data fed it by the game server).
+
+=== Programming With Matrix
+
+We begin by sharing what it is like to code with Matrix. Please bear with the unexplained magic for now.
+
+Here is part of our implementation of https://todomvc.com/[TodoMVC], where we maintain the list of to-dos as a global Matrix-powered object. New to-dos will be pushed to the property `items-raw`, and un-deleted items will be gathered in `items`. `items` gets the nicer name because we almost never access `items-raw`. The property `empty` is computed off the property `items`:
+
+.CLJS version
+[source,clojurescript]
+----
+(md/make ::todo-list
+    :items-raw (cI nil)
+    :items (cF (remove td-deleted (<mget me :items-raw)))
+    :empty? (cF (empty? (<mget me :items))))
+----
+.Things to note:
+* `md/make` is the constructor. We provide an optional namespaced type ::todo-list for generic dispatch elsewhere;
+* `cI` stands for "input cell", one to which any procedural code can assign values;
+* `cF` stands for "formula cell", a computed value;
+* `me` is an anaphoric variable, akin to `this` or `self`, supplied by the `cF` macro;
+* `<mget` is the property reader that establishes a dependency on what it reads;
+* `td-deleted` reads a Cell property `:deleted` from a to-do, so `items` will be re-computed when that property changes on a to-do, as well as when to-dos are added to `:items-raw`.
+
+.JS version
+[source,javascript]
+----
+mkm( null, 'TodoGroup',
+    { itemsRaw: cI( []),
+      items: cF( c => c.md.itemsRaw.filter( td => !td.deleted)),
+      empty: cF( c => c.md.items.length === 0)})
+----
+
+.About
+****
 The Clojure/CLJS (CLJC) and JS versions are quite close, so we will document them in one place (here) and offer code examples in both.
 
-=== History
+.History
+****
 
 For the curious, the CLJC version went first, ported from the Common Lisp original. It picked up quite a few enhancements at that time, such as standalone cells and per-cell observers. The JS version was then a literal translation of the CLJC.
 
