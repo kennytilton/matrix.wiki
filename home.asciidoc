@@ -4,7 +4,7 @@ _Synopsis_: Matrix a mature, stable reactive extension to Common Lisp, JS, or Cl
 
 === Programming With Matrix
 
-We begin by sharing what it is like to code with Matrix. Please bear with the unexplained magic for now.
+We begin by sharing what it is like to code with Matrix. The Clojure/CLJS (CLJC) and JS versions are quite close, so we will document them in one place (here) and offer code examples in both.
 
 Here is part of our implementation of https://todomvc.com/[TodoMVC], where we maintain the list of to-dos as a global Matrix-powered object. New to-dos will be pushed to the property `items-raw`, and un-deleted items will be gathered in `items`. `items` gets the nicer name because we almost never access `items-raw`. The property `empty` is computed off the property `items`:
 
@@ -39,10 +39,51 @@ mkm( null, 'TodoGroup',
 * `cF` stands for "formula cell", aka computed value. The associated functions are passed a single value, the Cell structure behind Matrix. This will be covered below;
 * unlike the CLJS version, we do not need a special `<mget` reader. JS `define_property` lets us hide the necessary getters and setters of Matrix. (In Lisp and CLJS we can define our own getters and setters if we tire of `<mget` and `mset!>`.)
 
+To round out the picture on our faux store of Todos, we should look at the Todo itself:
 
-.About
-****
-The Clojure/CLJS (CLJC) and JS versions are quite close, so we will document them in one place (here) and offer code examples in both.
+.CLJS version
+[source,clojurescript]
+----
+(defn make-todo
+  "Make a matrix incarnation of a todo on initial entry"
+  [islots]
+  (md/make ::todo
+    :id        (str TODO_LS_PREFIX (uuidv4))
+    :created   (now)
+    :title     (cI (:title islots))
+    :completed (cI nil)
+    :deleted   (cI nil)))
+----
+.Nota bene
+* OK, it is not a fake store. We are persisting these in `localStorage` whenever they change, thru Matrix `observer`s, yet to be explained;
+* `:created` is neither computed nor input;
+* we will not make a to-do until the user commits to it, at which point we will have a `:title` in `islots`;
+* this is a new to-do, starting as neither `:completed` nor `:deleted`. 
+
+.JS version
+[source,javascript]
+----
+class Todo extends MXStorable {
+    constructor(islots) {
+        super( Object.assign( {
+                lsPrefix: TODO_LS_PREFIX},
+                islots,
+                { title: cI(islots.title),
+                completed: cI(islots.completed || false)}))
+    static storableProperties () {
+      // created and deleted are provided by MXStorable
+      return ["title", "completed"].concat(super.storableProperties());
+    }
+}
+----
+.Nota bene
+* Javascript has classes. Yay;
+* this constructor may be reloading a to-do from localStorage or making a new one;
+* MXStorable superclass will automatically handle persistence. It needs `storableProperties` to know which properties we want persisted.
+
+=== More to come
+
+More to come.
 
 .History
 ****
