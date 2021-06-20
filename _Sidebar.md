@@ -2,4 +2,4 @@
 ## [Cells](https://github.com/kennytilton/matrix/wiki/01-Cells)
 ### Integrity
 * Unfinished business
-## Model
+## [Model](https://github.com/kennytilton/matrix/wiki/Model)
