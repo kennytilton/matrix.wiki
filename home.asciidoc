@@ -17,11 +17,11 @@ Here is part of our implementation of https://todomvc.com/[TodoMVC], where we ma
     :empty? (cF (empty? (<mget me :items))))
 ----
 .Things to note:
-* `md/make` is the constructor. We provide an optional namespaced type ::todo-list for generic dispatch elsewhere;
+* `md/make` is the constructor. We provide an optional namespaced type `::todo-list` for generic dispatch elsewhere;
 * `cI` stands for "input cell", one to which any procedural code can assign values;
 * `cF` stands for "formula cell", a computed value;
 * `me` is an anaphoric variable, akin to `this` or `self`, supplied by the `cF` macro;
-* `<mget` is the property reader that establishes a dependency on what it reads;
+* `<mget` is the property reader that establishes a dependency on what it reads. `<mget` can be called anywhere, not just in formulae;
 * `td-deleted` reads a Cell property `:deleted` from a to-do, so `items` will be re-computed when that property changes on a to-do, as well as when to-dos are added to `:items-raw`.
 
 .JS version
@@ -32,6 +32,13 @@ mkm( null, 'TodoGroup',
       items: cF( c => c.md.itemsRaw.filter( td => !td.deleted)),
       empty: cF( c => c.md.items.length === 0)})
 ----
+.Things to note:
+* `mkm` is the constructor whose first parameter is an optional parent object, null here because we are defining a global store; 'TodoGroup' will be the `id` or name of the object; an optional JS class is omitted, so the default `Model` will be used;
+* using a default without properties is fine because in `Matrix` we can supply custom properties at instantiation time, vastly increasing object re-use;
+* `cI` stands for "input Cell". Such properties can be assigned to my any procedural code;
+* `cF` stands for "formula cell", aka computed value. The associated functions are passed a single value, the Cell structure behind Matrix. This will be covered below;
+* unlike the CLJS version, we do not need a special `<mget` reader. JS `define_property` lets us hide the necessary getters and setters of Matrix. (In Lisp and CLJS we can define our own getters and setters if we tire of `<mget` and `mset!>`.)
+
 
 .About
 ****
