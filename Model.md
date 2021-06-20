@@ -1,4 +1,4 @@
-# Model
+# Overview
 A model is an object, a map of property name and values.
 
 In CLJC, one can optionally specify a namespaced type for generic dispatch. 
