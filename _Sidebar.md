@@ -1,5 +1,5 @@
 # Table of Contents
-## Cells
+## [Cells](https://github.com/kennytilton/matrix/wiki/01-Cells)
 ### Integrity
 * Unfinished business
 ## Model
