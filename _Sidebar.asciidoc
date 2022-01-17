@@ -1,3 +1,5 @@
+= https://github.com/kennytilton/matrix/wiki/The-Matrix-FAQ[FAQ]
+
 = https://github.com/kennytilton/matrix/wiki/01-Cells[Cells]
 
 == Integrity
