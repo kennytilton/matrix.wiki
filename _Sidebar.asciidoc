@@ -2,6 +2,8 @@
 
 === https://github.com/kennytilton/matrix/wiki/introduction-asciidoc.asciidoc[Introduction Ascii]
 
+https://github.com/kennytilton/matrix/wiki/introduction-asciidoc[Intro Pasted URL]
+
 // = https://github.com/kennytilton/matrix/wiki/The-Matrix-FAQ[FAQ]
 
 === https://github.com/kennytilton/matrix/wiki/01-Cells[Cells]
