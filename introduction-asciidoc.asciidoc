@@ -1,0 +1,148 @@
+= Matrix Step-by-step
+Kenneth Tilton <kentilton@gmail.com>
+3.0, July 29, 2022: AsciiDoc article template
+:toc:
+:icons: font
+:url-quickref: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
+
+This could be a preamble!
+
+=== 30,000 feet
+
+==== terminology/stacks
+We describe below a system that has been implemented in Common Lisp, Clojure/ClojureScript, and JavaScript. Terminology perforce strives for agnosticism. Specifically, CLJ/S does not have an object system. When we say "type", in CLJ/S we refer to a property `:type` of a map we refer to as an `object`.
+
+While we are on stacks, we have integrated the matrix engine with front ends of straight HTML/CSS, React for web, and React Native. We eagerly await Clojure Dart to wrap that.
+
+==== key data structures
+Matrix works off two data structures, `models` and `cells`:
+
+* `model`: all interesting application objects -- domain, view, XHR, localStorage, the system clock --  get wrapped by a proxy surrogate object we call a `model`.
+
+n.b.: Matrix models are not to be confused with the M model in MVC. Neither are proxy objects to be confused with VDOM: proxy objects persist as long as their wrappees are needed, and they control everything.
+
+* `cell`: properties of models are endowed with reactive power by so-called `cells`. Properties regulated by `cells` are simply called `cells` as shorthand.
+
+==== cells
+Cells can be of two types:
+
+** `ruled` cells use an HLL function, the "rule", to compute a property's value from:
+*** variables in the lexical scope;
+*** zero or more other cells; and
+*** `me`, the object.
+** `input` cells can be assigned to by conventional imperative code, usually in an event handler. It cannot be formulas all the way down.
+
+==== matrix
+Models are arranged in a simple tree; each model has:
+
+* a fixed non-cell `parent` property; and
+* optionally, a reactive `kids` cell to generate the model's children.
+
+[quote, Merriam-Webster.com]
+____
+ma·​trix | \ ˈmā-triks \:
+something in which something else develops or forms
+____
+
+Two big takeaways. First, since the `kids` of a model are computed, the overall `matrix` population can grow or shrink in response to events. Hence the name `Matrix`.
+
+Second, we can navigate from any object in a matrix to any other object. This will prove to be a huge win.
+
+=== 20,000 feet
+
+Now things get interesting.
+
+==== different rules for different instances of the same type. and more.
+The astute reader will have discerned that, since cells are provided at instantiation time, cells with different rules can be provided for the same property of different instances. e.g., Two different DIV proxies can have different rules for the `class` property.
+
+Very handy, of course. Now we do not need to sub-class DIV, or any other type, to express the specifics of any given usage of that type. And we are not done.
+
+===== same rule, different rule
+When we provide a ruled cell to a new model instance, we open code the rule at the same time. In any of our three host languages, we can capture lexical state and further tailor a cell.
+
+And we still are not done, if we are using JS or CLJ/S.
+
+===== ad hoc cell properties
+Since JS and CLJ/S are prototype-oriented, when instantiating a proxy DIV, or any proxy, we can supply new cell properties as needed.
+
+===== the Grail: OOPS reuse
+Ad hoc ruled cells deliver the elusive grail of OOPS, reusability.
+
+The _expression_ of a DIV classname is still fixed, but its _derivation_ can vary to suit a given DIV usage. So Matrix cheats to achieve reuse: Matrix model types just do not determine as much about an instance.
+
+DIVs, and any type of object, are now reusable. Yay.
+
+NEED A VISUAL BREAK HERE
+
+Now things get controversial.
+
+==== global reach, locally scoped
+Our attentive reader was asked to keep global navigation of the matrix in mind. Here is why.
+
+Because a cell rule gets a reference to `me`, the model it qualifies, the rule can navigate from that model to any other model in the tree:
+
+* a cell rule effectively has as a "parameter" _any other state in the Matrix tree_; and
+* event handlers can find and mutate any input cell in the matrix.
+
+With Matrix, developers have https://www.youtube.com/watch?v=5WvTRxZNPzk[unbounded] state access power writing rules and event handlers. Yay.
+
+===== local scope
+Global reach? Panic not. Recall that navigation starts from the parent of `me`, the object qualified by the cell. A Matrix navigation utility searches outwards from `me`, first recursively through my children, depth first, then recursively up. The search thus enjoys a natural scope, the structure of the application itself.
+
+If you know your college football, Matrix offers _scoped_ global reach, not https://youtu.be/PoCOwIPi6yg?t=410[Hail Mary] reach. In two enterprise applications of 100kloc each, natural scope has worked seamlessly.
+
+===== lexical scope
+The astute reader well versed in decent languages may have spotted even more cell formula power: capturing state from the lexical scope.
+
+A new model instance can be spawned in a function with any amount of state in its lexical scope. This state is not reactive, but it does allow for greater customization of the formulas for a property. Which is nice.
+
+So we have two ways our cell rules get natural locality:
+* when we make a cell for an object, local function state can be captured lexically;
+* when a cell goes looking for state, it searches outward from its location in the application run time structure.
+
+==== transparency. no publish, no subscribe. efficiently.
+I am not sure why it took so long to get to this feature of Matrix; it is my favorite, after reactivity itself. Perhaps because it is huge for the D/X, but not fundamentally essential to the Prime Win of reactive data flow: transparent publish and subscribe.
+
+In Matrix, we do not _publish_ or dispatch events/actions. We just assign new values to input cell properties; and any formula directly or indirectly through another cell gets re-run.
+
+Neither do we explicitly _subscribe_, or _connect_ in Reduxese. We just read other cell properties, using a Matrix generic getter, and Matrix records a dependency. In Common Lisp and JS, the class constructors wire this getter into readers and writers, so it is truly transparent. In CLJ/S, we plan to create a simple macro that will write getters/setters that do the same.
+
+re _efficiency_, the dependencies of a formula are recorded afresh each time a formula runs, so no vestigial dependencies attract irrelevant change notifications.
+
+==== data flow "in place"; no separate Flux-pattern "store"
+Again, the astute reader will have noticed by now that there is no need to set up and maintain a separate so-called "store" to get control over state, https://www.youtube.com/watch?v=nYkdrAPrdcw&t=783s[the problem that led Facebook engineers to create the Flux pattern]. Matrix successfully manages supports coherent, one-way state flow at the granularity of the individual object property.
+
+===== reactive expressiveness
+Because Matrix works at the property granularity, it can do more with the reactive dataflow:
+
+* _ephemeral_ cells model events better;
+* _synapases_, anonymous cells if you will, make it possible to modulate value flow from dependencies; and
+* _lazy_ cells -- of three varieties! -- let us retrain reactive data flow incurred by specific cells when the normal eagerness overloads the system.
+
+== Pedigree
+Matrix began as Semaphors back in 1996. The yobbos of comp.lang.lisp hounded me into changing the name to Cells, which I got from Guy Steele's Constraints PhD thesis usage. It resonates with spreadsheet cells and Cells work like those, so fine.
+
+=== origin story
+Cells got invented accidentally to solve a problem with ordering complex graphical layout on the Mac OS 9 using QuickDraw. This was before layout libraries like HTML's existed. That story is https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[here]. It might be the fastest way to understand Matrix internals.
+
+We knew in a day that Cells was amazing. It just worked. We thought it would fail when we asked it to reactively generate new reactive structure--not just geometry--but it did not. And when that worked, we knew it was deeply correct. Cells wanted to be written.
+
+And it had been written. Not only that, it was a contrib on the Macintosh Common Lisp CD we were using to develop Cells. Just spotted it on Github: https://github.com/ury-marshak/kr[Garnet/KR].
+
+=== cells at work
+Cells was used next to drive HTML/CSS from a server, then Tcl/Tk, and then a computer science professor in Greece ported the Tcl/Tk version to Gtk.
+
+One user used it with a physics engine for their PhD thesis, and another Lisper uses Cells regularly.
+
+I myself have used Cells for this 80kloc http://tiltonsalgebra.com/#[Algebra web site], driving the qooxdoo JS library from a Lisp server. We also used it to build an 100kloc enterprise system for clinical drug trial management that attracted IBM's support. In that system, because we used a persistent Common Lisp Object database, we were able to connect the front end reactively to the database. That story is https://tilton.medium.com/my-biggest-common-lisp-project-8324547b8846[here].
+
+
+
+Most recently, Matrix+JS+HTML/CSS was used to build a Hacker News monthly https://kennytilton.github.io/whoishiring/["Who's Hiring" search tool]. That is the JavaScript+HTML/CSS stack.
+
+GUIs aside, I also used Cells to build a https://www.robocup.org/leagues/23[RoboCup Soccer League] virtual player, where inputs and outputs were over a UDP socket. Fun note: this application finally broke Cells because of glitches (I knew they were there), and I had to execute glitch-free Cells 3.0.
+
+
+
+== project solicitation
+
