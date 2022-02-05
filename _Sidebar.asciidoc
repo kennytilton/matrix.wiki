@@ -1,6 +1,6 @@
 === https://github.com/kennytilton/matrix/wiki/introduction[Introduction]
 
-=== https://github.com/kennytilton/matrix/wiki/introduction-asciidoc.asciidoc[Introduction Ascii]
+=== https://github.com/kennytilton/matrix/wiki/introduction-asciidoc[Introduction Ascii no filetype]
 
 https://github.com/kennytilton/matrix/wiki/introduction-asciidoc[Intro Pasted URL]
 
