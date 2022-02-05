@@ -1,6 +1,6 @@
 == Matrix
 
-_Synopsis_: Matrix a mature, stable reactive extension to Common Lisp, JS, or Clojure/ClojureScript allowing one to create instances/objects/maps with property values determined by instance-specific formulas. It is useful for any application involving an interesting amount of long-lived state and a stream of unpredictable inputs. Two examples are any GUI-based application and a RoboCup client (trying to simulate a soccer player given a stream of sensory data fed it by the game server).
+_Synopsis_: Matrix is a mature, stable reactive extension to Common Lisp, JS, or Clojure/ClojureScript allowing one to create instances/objects/maps with property values determined by instance-specific formulas. It is useful for any application involving an interesting amount of long-lived state and a stream of unpredictable inputs. Two examples are any GUI-based application and a RoboCup client (trying to simulate a soccer player given a stream of sensory data fed it by the game server).
 
 === Programming With Matrix
 

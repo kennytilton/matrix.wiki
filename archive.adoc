@@ -1,0 +1,735 @@
+===== Flux/re-frame external stores: unscoped global reach
+In truth, global reach will not seem surprising to most, given Redux/Vuex in the JS world and re-frame's `app-db` for CLJS. Their disadvantage is that the developer must deal with scope themselves, drilling down accurately where to write data, and https://reactrocket.com/post/react-redux-optimization/[where to get it].
+
+
+= to-do
+
+** so state can remain "in place" as determined by the DOM structure
+*** the DOM structure is not wrong; it is what we have to make work
+**** when we shift to a "superior" external store abstracted away from the DOM structure we need to make work, we simply create more work connecting them again
+* asynchronous win
+** and XHR wrapping example
+
+
+
+And now front-end development gets much simpler than with today's art:
+
+* changes to any property are propagated cell-to-cell by the Matrix reactive engine, efficiently and without transient inconsistencies, aka glitches;
+* our application is its own uni-directional store; so
+* there is no need for a Flux-pattern external store. Yay.
+
+= archive
+
+
+= tl;dr
+
+* individual object properties can have formulas, or be "inputs" assigned to by event handlers
+** let us call these properties "Cells"
+** any formula can see any other Cell of any other instance
+** any handler can write to any input Cell
+** different instances of the same object type can have different Cells/formulas
+*** this happens to make objects a lot more reusable
+* both view and domain model object properties can be Cells
+** this means we do not need an external store; state is made coherent "in" place
+
+
+= tl;dr
+The big deal with Matrix is the _automatic_ state management. Redux offers state management, but only after we tediously define the state schema and write the reducers to effect dataflow when change occurs. Stuff we must continually maintain as the application evolves during development and when changes are required. The only thing automated is the run-time propagation of change through the manually architected DAG.
+
+Matrix _at run time_ watches discrete little application formulas make their local calculations and dynamically captures the entire application DAG automagically, as long as we use the Matrix API property readers and writers. In Common Lisp and Javascript, we do not have to worry about even that:  HLL readers and writers using the Matrix API are generated automagically.
+
+This is interesting code, but nothing insane. Many have worked it out. Facebook did not; they invented manually arranged state management in the form of Flux.This is interesting code, but nothing insane. Many have worked it out. Facebook did not; they invented manually arranged state management in the form of Flux.
+
+In effect, the local calculations of a Matrix are the reducers of Redux, but they are composed naturally, in small pieces, and with no more cognitive load than deciding how a single application property should be computed. They work "in place", witht he application as their guide, not an abstract external store schema. The overall Matrix DAG, then, is an emergent property of straightforward property calculation, which itself is just us writing our applications declaratively and forgetting state management.
+
+Matrix does state management for free, where Redux is legendary for its boilerplate.
+
+A great thought experiment: a Flux-pattern spreadsheet. We start with a second spreadsheet, with its own schema. But it is not a real spreadsheet, it is just inanimate text. We have to list all the things we want to compute and how to compute them. So we work slowly, cooking up state names and writing their derivations, thinking about an abstract "purer" schema we design to support the spreadsheet we want to end up with. So there will be a gap between the two, an impedance mismatch. Now we go back to the spreadsheet we really want to use and write cell formulas off the "purer" schema we just defined. They will be recognizable because our separate schema will be designed to support the schema we need, but their will be some impedance mismatch. Remember, we built the separate schema to be cleaner and more pure than our messy application schema! If they align perfectly, why the Hell did we build the separate schema? So we manage to build the sheet we want with a bit of impedance mismatch resolution as we code our unpure formulas (why are we doing that?) and everything is great. Except that when the user plays "what if" and changes a cell used for exploration, we have to figure out how to dispatch that change to the pure sheet; we are not allowed to change it. So again we hurdle the impedance, which must be there or why are we Fluxxing? But the pure sheet was designed to absorb such changes, we knew where we were going (the impure sheet) so it is not too bad.
+
+Now we are using our impure sheet and learn something from our modelling, and... we want to change our impure model. We are fucked. The impure change has to be targeted by changes to the pure sheet, those reducers have to change, and their actions have to change, and now these changes must be propagated back to the impure sheet, because lots of things may have to be redone to rehurdle the impedance.
+
+But something out there is pure.
+
+
+A fun exercise would be to write a Matrix application, get it working, and then add an inspector to Matrix that could display the application DAG which Matrix has discerned. And a meta-dataflow exercise would be to automatically update the displayed DAG as the application runs, because it does change dynamically. We have indeed done a meta inspector once that could watch Cells run.
+
+
+== The problem
+
+[quote,Rich Hickey, Clojure/Conj 2017]
+____
+Programs are dominated by information processing, unless they have UIs, in which case there is this giant circle of information processing that makes the logic look like a dot. But I am not going to go there. I do not do that part.
+____
+
+=== The Matrix Difference^tm^
+
+==== preface
+
+Matrix differs enough from established UI art that nothing you are about to read will register, until we write some code so you can experience it for yourself.
+
+We offer these next few paragraphs only to provide a framework for parsing that experience.
+
+==== tl; dr
+Matrix delivers a declarative paradigm seamlessly connecting all long-lived application state, both view and domain. It codes transparently for a slick D/X, and works efficiently at run time, which is nice.
+
+Building a reactive application becomes as easy as understanding our domain and the capabilities of our chosen front-end library. Matrix makes U/I programming lucid and even fun.
+
+Rich Hickey, call your office.
+
+==== breaking rules
+[quote,Ivan SUtherland, on inventing OO and GUIs while building Sketchpad in the 1960s.]
+____
+“Well, I didn’t know it was hard.”
+____
+To create this paradigm, Matrix breaks all the rules. More precisely, when Matrix was invented twenty-five years ago, we did not know there were any rules.
+
+==== rule violation #1: state management "in place"
+As an exercise, consider a UI app _without_ a state management system.
+
+The view elements have their properties, the domain model objects presented by the view have their properties, and we go quietly mad trying to keep it all straight.
+
+Matrix breaks the first rule by _not_ balkanizing app state into a separate Flux-pattern "store", a  carve out generally deemed essential to manageable reactive dataflow.
+
+It is not. Matrix, and other reactive engines, prove by example that state can be managed "in place". A bit of clever code suffices to:
+
+* automatically detect state dependency,
+* record it in a graph, and
+* propagate change efficiently across that graph,
+* without transient inconsistencies aka https://en.wikipedia.org/wiki/Glitch[glitches].
+
+The _raison d'etre_ of a separate store is obtaining a clean, coherent, discernible state structure. Matrix finds the same in the application structure itself, along with the database schema where one is involved.
+
+The Flux pattern of explicit reducers, events, actions, and subscriptions working on a separate abstract schema turns out to add no value in return for the effort of building the aliean structure and working with it. Dividing does not always conquer.
+
+==== property granularity
+The first breakthrough in my stumbling https://en.wikipedia.org/wiki/Sketchpad[re-invention] of state management came when, without any design intent, I focused on computing an individual property of an individual view element, a text input box.
+
+I am not too bright, so I tackle hard problems in small bits. Stumped by computing an entire GUI geometry all at once, I asked only how to compute the left edge of one input element. And then the top, and then the right edge given variable content. We had Matrix designed an hour later, in the form you see it now.
+
+Similarly, we drove the resulting models by assigning new values to individual properties, in this case mutating the text input content as the user typed. I tell that origin story https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[here].
+
+==== transparency
+Even better, given a sufficiently clever API to read and write properties, coherent reactive flow can be achieved transparently and automatically.
+
+Transparency is not just a https://www.youtube.com/watch?v=BFcSgrYISgM[stupid pet trick]; it makes the D/X qualitatively superior. The same https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[origin story] reveals it was my first concern after conceiving property-oriented reactivity.
+
+This especially must be experienced to be appreciated.
+
+==== rule violation #2: global reach
+We break a second rule by adopting the polar opposite of "purity": Matrix lets any computed property work off any other property, and event handlers can mutate any non-computed property.
+
+[quote,Einstein,1933 lecture paraphrased]
+Make everything as simple as possible, but no simpler.
+
+The richer and more dynamic we make a UI, the more its individual elements need to know about each other and the domain state they present. We need to _facilitate_ state sharing, not restrict it.
+
+Pure functions, contra Einstein, are simpler than the problem they mean to solve, forcing React devs to jump through hoops like lifted callbacks and context to get the state they need for responsive UIs.
+
+==== violation #n: view _is_ model
+The view is no second class citizen. State management must encompass view as well as model, and combine them seamlessly. View and model are both application state. Again Flux errs by trying to simplify things by dealing only with domain state. We as developers need help making them work together, as one seamless DAG.
+
+==== violation #n: the view is a coherent store, as is a relational database
+Flux pattern stores are turned to for the coherent structure they establish. But a GUI appliaction and RDB already have structure, and a structure identical with the application. Matrix identifies that structure transparently, and animates it by propagating change through it reliably.
+
+An external store will have a well-defined structure, but one that is once removed from the application structure. The developer inherits the burden of building the external structure and then wiring it together with the view/RDB to achieve what they had when they started: a unified application-state structure.
+
+But without Matrix, that structure is only implicit, and any developer can confuse the implicit structure by haphazard coding. In Matrix, almost all property state is defined as a relation over other application properties. We cannot see it all at once, but there is no need for a global view. Take care of the individual properties within the application structure, and a coherent store arises as a runtime artifact.
+
+And a clever meta-app could render the embedded store graphically.
+
+==== state management that goes to eleven
+
+* different formulas or input for same property
+* ephemerals for events
+* anonymous synapses for performance
+
+==== archive
+
+Getting back to separate Flux stores, they deliberately grow their own schema independent of the view, proudly unbound by the concerns of the view. But now we have the boilerplate of building the new store/schema, and an impedance mismatch with the view. The abstraction sounded good, but now we are forever coding their reconciliation. The view was the schema we wanted to build, but Flux turns its back on that. Flux was divide and conquer on the wrong axis.
+
+
+
+
+
+
+
+
+
+
+u
+. No Flux pattern
+
+Matrix shows that state can be managed precisely "in place", avoiding the added complexity of describing and interacting with a separate "store".
+
+. No publish or subscribe
+
+Matrix handles reactivity by automatically detecting the dependency tree, and propagating change through it efficiently and without glitches, aka transient state inconsistency.
+
+. No isolation, aka pure view functions. Property derivations can see any other state in the application. Cycles are trapped at run time.
+
+. Seamlessly unifies all interesting state, in the domain model or the view.
+
+All declarative all the time.
+
+. Gitch-free, uni-directional reactive state flow without a separate store.
+. Transparent: no publish or subscribe.
+. State management in place. ie, No separate store/app DB.
+. All derived state at the property level.
+. No isolation/purity; derivations can compute off any other state in the application. ie, Global access.
+. No publish or subscribe. Just read and write properties with the Matrix API.
+. Proxy DOM, not virtual DOM.
+. Works across views and domain models.
+
+
+= Same but different
+
+==== Same: View generation follows the HTML pattern `tag attributes children...` but:
+** No Hiccup, no JSX, so no preprocessing
+** HLL functions `div`, `span`, `button`, et al accept the HTML-like parameters
+
+==== Glitch-free, uni-directional dataflow/state management but:
+** Domain and view state are managed in place
+** No separate store
+** No reducers to write
+** No publish, no subscribe
+
+
+
+= Deep dive for the cognoscenti
+
+Matrix manages to avoid Flux, be it Elm update, Redux, Vuex, or re-frame registered subscriptions/event. The idea of separating state out into a nice, clean, pure, clear "store" has prima facie appeal that belies the complexity introduced by ripping state out of the views' arms. We have now added a cognitive leap from the code we are writing to Something else. Worse, it is a gigantic coding leap, the Hell of Redux boilerplate being all we need to point out.
+
+We are trying to make coding easier by simplifying state management, but we just made it lexically and sematically worse, and for no reason: predictable, glitch-free, uni-directional state flow can be effected transparently by any decent reactive engine if their authors care to take the trouble.
+
+Matrix does not have render functions, let alone three kinds, or templates, or JSX. So no pre-processing is required. Everything Matrix is achieved via Matrix API functions and implementation objects.
+
+Matrix does not make us code publish or subscribe.
+
+Matrix programs begin with the creation of a single Matrix `object`.
+
+Objects are different in different implemenation HLLs:
+
+* Common Lisp: instances of a CLOS class
+* JavaScript: instances of a JS class
+* Clojure/CLJS: a map with a type derived from model.object (???)
+
+Matrix Lingo Alert: we call these objects "models".
+
+Objects have properties, members, slots, whatever. Matrixspeak does not vary here, but for this general-purpose doc let us call them `properties`.
+
+Note to OOphobes: relax. Matrix makes OO less onerous. See below.
+
+Now we get to the first Matrix superfeature: all reactivity is done at the property level. When creating an instance, we can supply a formula F for a property P. That formula can search the Matrix models to read other properties to compute a value for P. This works recursively. We cannot have formulas all the way down, so properties can also be simple literal values, or they can be so-called "input" properties.
+
+Input properties are how event handlers feed external values (inputs) into the graph of formulas.
+
+Getting into the weeds a bit, we get a significant efficiency from making it illegal to change a property bound to a literal: now we do not have to track it. It is also illegal, btw,to change a property that has been bound to a formula. One more crime detected at run-time: cycles. If a recursive calculation leads back to the property being calculated, we print out the sequence and throw an exception.
+
+Aside: all these crimes are pure opinionation. We could allow them, with different consequences. If we let a literal change, dependent values would go out of sync, or we would have to lose the efficiency altogether and track them from the get-go. Cycles would need a bit of work to figure out what value to return, but that could be a formula option, :on-cycle or sth.
+
+Meta-aside: Matrix has always _and only_ evolved over time based on what was needed to build apps. Sometimes we see we could loosen a constraint, but we wait until some application asks by requiring the loosening reasonably. Otherwise, it helps to get called up short by the system if we make a mistake while coding. You strong static typing yobbos understand that one.
+
+Fun note: look for the Common Lisp Garnet/KR library, KR being the dataflow bit. That prior art is scary close to Matrix, except it is the wild wild west when it comes to constraints. I cannot imagine debugging that mess.
+
+
+Matrix
+
+= Preface
+This document attempts no more than to provide developers with enough information to decide if they want to give a Matrix-powered front end framework a try.
+
+==== Prerequisites
+It assumes familiarity with existing front end systems such as React, React Native, and ClojureScript re-frame, as well as reactive engines such as MobX, binding.Scala, Flux/Redux, and re-frames Flux-like engine.
+
+==== Stacks
+Matrix the reactive engine itself can be used from Common Lisp (in the form of Cells), ClojureScript, or JavaScript. Matrix front-end integrations, with varying levels of maturity, exist for straight HTML/CSS, React, ReactNative, and RSN Flutter. Common Lisp integrations exist for JS qooxdoo and OpenGL.
+
+= Introduction
+Writing this introduction required me first to introduce Matrix to myself.
+
+Back in the mid 90s, when I stumbled into creating a reactive engine that is Matrix today, I made design choices the way I liked and got on with using the beast in anger on many hard problems without thinking about it. Twenty years later, when ReactJS popularized reactive programming, I was just happy to see the paradigm catch on in some shape or form.
+
+Now for five years I have worked with CLJS re-frame, and excellent wrapper for React that falls into the Flux pattern, and I see that Matrix has ideas to offer. So here I am.
+
+Now I see the fundamentals. tl;dr:
+
+* have properties depend on properties. Full stop. No view functions dispatcher when needed, just pipe newly calculated view to the DOM;
+* now make the developer experience (D/X) great. How? No boilerplate. No exposed wiring. No publish, no subscribe; and
+* reactive is great, right? Make it work everywhere. Model and view. XHR and localStorage and routing. Everywhere.
+
+
+
+
+Key ingredients:
+
+.Availability
+[%collapsible]
+====
+
+.Languages supported
+[%collapsible]
+=====
+Common Lisp, Clojure/ClojureScript, JavaScript (native)
+=====
+
+.Front ends supported
+[%collapsible]
+=====
+Straight HTML/CSS, ReactNative, React web, Clojure Dart
+=====
+
+.Desktops supported
+[%collapsible]
+=====
+Mac OS 9 Quickdraw, TCL, GTk, OpenGL
+=====
+
+.Projects executed
+[%collapsible]
+=====
+Tilton's Algebra
+CliniSys
+Who's Hiring browser
+=====
+
+====
+
+
+* pedigree
+** developed 1996
+** used with Mac OS 9 Quickdraw, TCL, GTk, OpenGL, HTML/CSS, ReactNative, React web
+* glitch-free reactivity
+* everything is reactive. Wrapping.
+** XHR, localStorage, JS charting, Postgres
+** solves async
+* reactivity is at the property level
+** view function granularity too gross
+* no subscribe. Just write code. Use host language read syntax.
+* no publish. Just use host language assignment.
+* dataflow semantics not hidden in reducers
+* state derivation separated from state expression
+* sophisticated reactivity
+** dynamic
+*** the DAG varies to have only active dependencies. More efficient
+*** dependencies anywhere in call tree detected
+*** simplicity: propagation happens before assignment returns
+** lazy
+** ephemeral
+** synapses
+** constraints
+*** cannot assign to formulaic cells (but we could do sth here)
+*** cycles are caught at run time and reported in the stack trace
+** different rules for different instances
+*** and rules can capture lexical scope
+*** but there can be a default rule for an object type
+** different observers for different instances
+** makes OO viable
+
+== Notes
+
+* Think of Matrix as a 3GL state language contrasted with the 2GL of re-frame/Flux with explicit subscribe and state change event dispatch
+
+=== The Matrix Difference
+Matrix, like `re-frame` and any decent Flux implementations, includes a reactive engine with these key propagation qualities:
+
+* completeness: when A changes, everything that depends on A, directly or indirectly, gets re-computed;
+* update once: if A changes, and B has two dependency paths that lead to A, B will be recomputed only once; and
+* no
+
+There the Matrix similarity ends with other front-ends. The key differences:
+
+===== All reactive all the time
+View, domain model, XHRs, browser localStorage all swim in one reactive graph.
+
+.uniformity
+[%collapsible]
+======
+View as well as model is managed by the reactive engine. XHRs are reactive. Browser `localStorage` is reactive.
+
+Especially important, the view is not a second-class reactive citizen. The class of an LI can be a function of the `completed` property of the associated `to-do` model object.
+======
+
+===== State is managed property by property.
+Most Matrix application properties end up being computed properties. State change begins only as assignments to relatively few declared input properties.
+
+.property-oriented semantics
+[%collapsible]
+=====
+Application semantics end up being divided and conquered into smaller, more manageable, self-documenting chunks.
+
+Reactive properties contrast especially with entire view functions being dispatched "reactively" when their dependencies change, as with React and its derivative ClojureScript `re-frame`. Within the view function we see individual DOM attributes being decide based on available subscriptions, but the specific connections are fuzzier to discern.
+
+More importantly, the fact that we author Matrix property formulas separately means even the largest application gets expressed at a fine level of granularity, in more manageable chunks.
+=====
+
+===== Property granularity means extra reactive expressiveness
+Because we author properties individually, we can tailor their reactive behavior with things like ephemerality, lazy evaluation, input vs derived instance by instance, and even have internal "anonymous" formula state use reactivity to throttle dependencies (bouncing thermometers).
+
+===== No subscribe, no publish
+Host language reads and writes transparently subscribe and publish, aka dispatch mutating events in the Flux pattern.
+
+.mystery explained
+[%collapsible]
+======
+This is not magic, it is just a bit more clever code than some front-end authors thought to work out. But many have: Garnet/KR, Hoplon/Javelin, MobX, and binding.Scala are ones I know about. Please let me know about others.
+
+
+======
+
+===== No separate Flux store / app DB
+
+Flux was invented to organize state in a DAG, to achieve orderly "uni-driectional" fashion. Matrix manages state "in place", so there is no need to probe a different data structure.
+
+.in place?
+[%collapsible]
+======
+Each DOM element and application domain object is wrapped by a Matrix object. Matrix properties are reactive, so now DOM elements and domain objects are indirectly reactive.
+======
+
+
+===== The Grail: object re-use
+A vital implementation detail is that different instances of the same object type can have different formulas for the same property.
+
+.The Grail
+[%collapsible]
+======
+Example. The "class" property of a proxy DIV element has an unambiguous, invariant expression as the class attribute of the actual DOM element, but the derivation of any proxy DIV can vary instance to instance. When we start making custom components, these will enjoy the same re-usability.
+
+Matrix delivers OO re-usability simply by asking OO to express less and letting the developer express more.
+======
+
+===== No pure functions
+Formulas have one parameter: the object that owns the property. In computing a property's value, derivations can use any property in the application. Gasp.
+
+.omniscience
+[%collapsible]
+======
+Conventional wisdom calls for isolation, "pure" view functions which can see only their parameters (`props`) and subscriptions to a Flux store. But good UIs are hard precisely because their parts are interdependent. If some checkbox over here is checked, this list item over here should not appear, or should be grayed out. Isolation for the sake of isolation is a false value, an unexamined quality that needs examination.
+
+With Matrix,any formula can navigate the application tree up, down, or sideways to read any property it needs.
+
+Madness? Not really. Note that the global raech is achieved by navigation out from the object owning the property being computed, so a natural local-first context obtains; if a widget in a repeated component seeks an object named "deleted", it finds the the object in the same component.
+
+The call to the navigation function has several parameters to constrain the navigation further, for efficiency or to avoid cycles. And, finally, we can write our own navigation function if need be.
+======
+
+===== No restriction on state change
+Event handlers are free to change any state in the application _that has been declared to be an input_.
+
+.omnipotence
+[%collapsible]
+======
+Just as formulas can navigate the entire application to get to properties they need, event handlers can  mutate any application state property. The only constraint is that the property must have been declared to be an input.
+
+Re-use addendum: the same property of different Matrix instances can mix formulas and inputs, just as they can have different formulas.
+======
+
+
+
+=== The Five Wins
+
+* Reactivity (duh): most application state is functional, computed from other program state. A small number of properties are declared to be "inputs" to the overall application model, and these can be set by imperative code. Examples are mouse clicks and XHR responses.
+* Granularity: formulas compute individual application object properties. This means the computations are small.
+* Granularity "in place": because the properties are app object properties, there is no cognitive or coding gap to jump as with an external store found in the Flux pattern. The values computed inherit unambiguous semantics from the object property.
+* Omniscience, if you will: property formulas can see any state in the application model.
+* Omnipotence: event handlers can mutate any state declared to be inputs.
+* Omnipresence: all state, model and view, is reactive.
+
+=== The Three Scandals
+Our six wins fly in the face of conventional wisdom (CW) several ways. For each, here is the Matrix unconventional wisdom (UCW):
+
+Q: Are model and view categorically different?
+
+* CW: The view is "merely" view; the model is the real deal. In fact, let's pull state out of the view into a separately maintained store, and let lousy view deal with that disconnect. Facebook engineers could not keep a message count view straight, so they created Flux _LINK_. `V=f(s)` was their breakthrough.
+* UCW: For the user, the view matters a lot. They need it to stay consistent with the model, and reflect it in fancy ways. View state best lives with model state on a seamless continuum. Matrix says `S=f(s)`.
+
+Q: Are views more tractable when coded in isolation from the rest of the app?
+
+* CW: View functions are simpler to get right if they are tightly constrained in what they can "see". They should be allowed only (a) function parameters passed from a parent view and (b) subscriptions to a Flux store.
+* UCW: UIs are challenging precisely because components are so interdependent. Isolation is generally a good idea, but for UIs they are exactly the wrong design imperative. Don't fence me in when I need state to render my view.
+
+Q: How do we reliably alter interdependent state, so that inconsistencies do not arise from incomplete  propagation, or propagation in the wrong order (glitches __LINK__)?
+
+* CW: The data must not be mutated directly. Any intended state change must be effected by dispatching registered "actions" or events coded separately. ie, We control how state gets mutated by forcing mutation through strictly controlled gates.
+* UCW: Again, the transparently detected DAG supplies all the mutation coherence we need, so we can just transparently assign new values to app properties and have the change propagated.
+
+The CW sounds right, but it leads to painful programming. Meanwhile several large Matrix apps (WHiring, TA and Clinisys _LINKS_) provide existence proofs that the easier path of Matrix UCW is fine.
+
+
+=== Introduction
+
+Matrix apps _work_ much like other reactive apps; we _code_ them much differently.
+
+In reactive apps:
+
+* events trigger an orderly cascade of state changes...
+* ...leading to re-rendering of the UI to reflect the new state and...
+* ...optionally dispatching actions outside the state tree, such as HTTP requests, which...
+* ...asynchronously flow back into the state tree as new events.
+
+Nothing new there. The Matrix difference is in the coding, the developer experience (D/X). Matrix coding is done:
+
+* more declaratively;
+* with finer granularity;
+* more transparently in re reactive dependencies;
+* without the artificial disconnect and boilerplate of Flux; and
+* enjoys scandalously free access to state when deriving other state.
+
+Rich Hickey, call your office.
+
+Sadly, this wonderfulness applies only to a certain class of application. Happily, this class includes front-end GUIs.
+[quote,Rich Hickey, Clojure/Conj 2017]
+____
+Programs are dominated by information processing, unless they have UIs, in which case there is this giant circle
+of information processing that makes the logic look like a dot. But I am not going to go there. I do not do that
+part.
+____
+
+What exactly is this class of application? Matrix revolutionizes the coding of any application involving a large variety of long-lived, interdependent state that must be kept consistent over time in the face of a stream of unpredictable external inputs.
+
+Fortunately, this includes any app with a UI, where a human provides the unpredictable inputs. But we also used Matrix for a RoboCup (todo: link) virtual league player receiving unpredictable game states from the game server and generating actions, all over a UDP socket.
+
+If a counter-example will help, I wrote Matrix and even I do not use it for ETL. Lots of data, but little variety and no need to track state between records to process them.
+
+=== How do Matrix apps work differently?
+
+This will be easier to explain once we understand how the coding differs. _Punt_.
+
+=== How does the coding differ?
+First, some back story. I stumbled onto Matrix while developing a front-end for a Mac OS 9 desktop Algebra tutorial, now available on the web. This was not my first front-end work, and I had seen the hell that front-end libraries can put us through. A prime consideration as I developed Matrix was the developer experience, or D/X.
+
+And the first D/X win I stumbled on was having the developer express all domain and UI programming one object property at a time, as formulas over other such state and the occasional user input. We cannot have formulas all the way down.
+
+The first formula ever concocted was dynamic layout in the face of variable amounts of text entered by the user:
+
+{lr = ll + fontStringWidth( font, string)}
+
+Translated: the right edge of the text box is left edge of the box plus the width of the string entered by the user given the font they have chosen.
+
+We pause here to note one big Matrix win. We do not force our user to deal with text scrolling in a fixed width text box whould they type more than we expect. More grandly, because Matrix makes U/X easy, our users get a better U/X.
+
+But we digress.
+
+====
+D/X win #1: property-oriented coding.
+====
+Property-oriented coding provides the first Matrix win by decomposing even the largest application into  cognitive chunks no bigger than an object property. These chunks enjoy the self-documentation of the property name and, since we are constrained to authoring object properties, they do not multiply out of control.
+
+Let us understand these properties better.
+
+Properties are either so-called _input_ properties or _derived_ properties. A derived property gets its value from an otherwise parameterless function with access to `me`, the object it describes, akin to `self` in Smalltalk or `this` in JavaScript. Matrix prefers short names.
+
+Colloquially, we call these functions _formulas_. Formulas can use other properties of `me`, or navigate from `me` to any other app object and use its properties. Gasp. Any object?  We note this as the second boon to software development.
+
+====
+D/X win #2: the global reach of a Matrix formula.
+====
+
+We organize Matrix objects as a tree, and tell each object its parent, so uninteresting tree traversal expanding outward from `me` gives the developer unfettered access to any state needed for a property derivation.
+
+{example}
+
+If I need to know the state of some checkbox, I go find it and read its value. Matrix internals transparently record the resulting dependency, and should the checkbox change, Matrix automatically handles the uni-directional state propagation. No manual Flux coding required.
+
+====
+D/X win #3: transparent dependency tracking.
+====
+We do not have to subscribe explicitly, we just code naturally and if that code happens to read an input or derived property, then Matrix internals establish the dependency. Note the role of dynamic access, which brings us to the next win: efficiency.
+
+====
+D/X win #4: no false dependencies causing needless propagation.
+====
+For this one, we do need to dwell a bit on how Matrix works, and contrast it with other reactive engines. Reactive engines such as FrTime and Hoplon/Javelin transparently identify dependencies, but they do so by lexical analysis. When they see a value V computed from the formula `(if A then B else C)`, they record dependencies on all three of A, B, and C. There lies an inefficiency: if A is true on one execution of the formula, the property V no longer needs to know if property C changes. It just needs to know if B changes,and of course A.
+
+With Matrix, V will always depend on A, but depend only on one of B or C. And now the astute reader will note a corollary D/X win: complete dependency detection.
+====
+D/X win #5: Matrix captures dependencies even when another property is accessed deep in the dynamic call tree.
+====
+As applications scale, the developer can lose track of the state used by interesting subroutines. Matrix guarantees any property on which a formula actually depends gets noted as a dependency, in turn guaranteeing overall application state consistency.
+
+By contrast, when a reactive system relies on lexical analysis or explicit subscription, the developer has more work to do.
+
+The reader may not be surprised to learn that this brings us to another win: transparent "publish".
+
+====
+D/X win #6: no explicit dispatch aka publish required.
+====
+Just as Matrix developers simply read properties from formula code, when event handlers fire and bring new information into our app, we simply assign new values to Matrix input properties, again with global reach. Each such assignment, _before it returns_, updates the application state as needed, automatically hence reliably. That global reach deserves its own win.
+
+====
+D/X win #7: global reach for event handlers updating the app state.
+====
+Event handlers can deposit new state from outside the application in any Matrix input property, navigating the app model the same way as formulas on the read side.
+
+This second mention of navigation may be a good time to identify yet another win, and to address a likely concern of many readers.
+
+====
+D/X win #8: scope for application state, for free, arising from the application model tree.
+====
+We mentioned earlier that Matrix objects are arranged in one or more simple trees, and that code reading or writing to properties is free to access any property of any object in the tree. (Cycles are detected at run time and throw exceptions.) That sounds like global state, and global state has well-known issues. So how do large Matrix applications scale so well?
+
+We also mentioned that Matrix provides a handy tree traversal function. This function starts from one object, either the anaphoric `me` of a formula, or the object with the property holding an event handler, and works outward in a fashion that effectively provides a naturally correct scope. Getting a bit into the weeds, the search proceeds thus:
+
+. check the starting object to see if it matches the search criteria;
+. recursively check the starting objects children, depth first, left-to-right;
+. recursively check the object's parent; and
+. never revisit an object if encountered again during the upwards search. eg, When I check my parent and that checks its children, it skips me.
+
+So without making any special effort, the global reach of formulas and event handlers is naturally scoped, and even where duplicated components might mean multiple objects meet the search criteria, the scoped search will naturally return the intended target.
+
+= To Be Continued
+
+== Contrasts
+* With Flux, the uni-directional reactive flow happens only in the store.
+** With Matrix, the flow continues out to the view attributes, via proxies
+
+* Flux: mutation starts with an action or dispatched event, which might mutate the store in several ways
+** Matrix always starts by mutating exactly one property.
+
+* Derivations are hidden by view functions that just take a few subscriptions and then have twenty-thity lines of code
+branching this way and that setting the whole view structure and properties.
+** Matrix ==
+
+
+
+Mr. Hickey might like Matrix. Matrix draws us into stating the derivation of an individual point of application state
+as a function of other program state, or as a pure input from outside the application (including user actions).
+
+== Matrix vs Flux
+
+The Matrix library takes a radically different approach to state management compared to the Flux pattern,
+in which the application _structure_ remains unchanged, but individual _properties_ of individual entities
+are imbued with reactive capabilities, either deriving themselves automatically from other properties,
+or mutating other existing properties in control callbacks.
+
+We call this reactivity _in place_.
+
+--- example here ---
+
+We will get to the implementation of this transormation in detail below, but for now let us focus on
+the difference this makes:
+
+* there is no separate data store with its own separate schema. The application is its own data store;
+* property derivations are co-located with the property, making coding direct and transparent;
+* derivations are specific to this instance; and
+* derivations can draw on lexical scope, increasing re-use.
+
+With the application being its own data store, we eliminate the boilerplate of defining subscriptions and actions,
+and we never have to sort out how or where to read or change program state. We are always writing derivations
+for _this_ property of _this_ application entity.
+
+Divide and conquer generally works well, but not when the division loses context. Connecting app entities to an alien
+data store requires boilerplate to build the store and an ongoing cognitive burden to link app and store. The only benefit
+is glitch-free, uni-directional flow, but Matrix and others have demonstrated that that can be done in place.
+
+Marrying dataflow to the individual property also means we can express more dynamism managed by the state engine.
+View properties are no different than any other state, and can be derived as well as any other. Where an external
+store indirectly leads to, say, a to-do item view having a different CSS clas, with Matrix we see
+
+    `:class (cF (completed? (to-do self)))`
+
+
+
+Of course, browsers have no support for a DOM element className being provided by a callback function; we
+arrived already at the implementation: the `div` function does not produce a DIV DOM element, it produces
+an object from which a DIV can be constructed. We call these objects _proxy objects_.
+
+Above, we also see the derivation of one property using the value of a different property, of a different proxy entity.
+This brings us to another crucial implementation feature: proxies are arranged in a tree that corresponds one-to-one to the DOM tree that will arise, and (_gasp_) property derivations are able to navigate from the proxy at hand _anywhere throughout the application!_.
+
+In fact they end to pull in data from a parent or sibling, effectively leveraging the scope arising naturally from the
+application structure.
+
+Where Matrix is used with ReactJS/ReactNative, it generates an element that
+wraps a DIV createElement. _todo: clean this up_
+
+Instead of moving troublesome state out of the interface and into a reactive store mutable only by registered
+actions, leaves state where it is and brings glitch-free, unidirectional flow to the data in place.
+
+[example]
+
+Because the state stays at home, it gains context lost when state moves to a global store. Likewise, mutations of
+state have the context of its place in the natural application structure.
+
+State derivations, the whole point of reactive data flow, likewise have the local context of the property and entity they
+moderate.
+
+
+.Image caption
+image::image-file-name.png[I am the image alt text.]
+
+This is another paragraph.footnote:[I am footnote text and will be displayed at the bottom of the article.]
+
+=== Second level heading
+
+.Unordered list title
+* list item 1
+** nested list item
+*** nested nested list item 1
+*** nested nested list item 2
+
+* list item 2
+
+This is a paragraph.
+
+.Example block title
+====
+Content in an example block is subject to normal substitutions.
+====
+
+.Sidebar title
+****
+Sidebars contain aside text and are subject to normal substitutions.
+****
+
+==== Third level heading
+
+[#id-for-listing-block]
+.Listing block title
+----
+Content in a listing block is subject to verbatim substitutions.
+Listing block content is commonly used to preserve code input.
+----
+
+===== Fourth level heading
+
+.Table title
+|===
+|Column heading 1 |Column heading 2
+
+|Column 1, row 1
+|Column 2, row 1
+
+|Column 1, row 2
+|Column 2, row 2
+|===
+
+====== Fifth level heading
+
+[quote,firstname lastname,movie title]
+____
+I am a block quote or a prose excerpt.
+I am subject to normal substitutions.
+____
+
+[verse,firstname lastname,poem title and more]
+____
+I am a verse block.
+  Indents and endlines are preserved in verse blocks.
+____
+
+== First level heading
+
+TIP: There are five admonition labels: Tip, Note, Important, Caution and Warning.
+
+// I am a comment and won't be rendered.
+
+. ordered list item
+.. nested ordered list item
+. ordered list item
+
+The text at the end of this sentence is cross referenced to <<_third_level_heading,the third level heading>>
+
+== First level heading
+
+This is a link to the https://docs.asciidoctor.org/home/[Asciidoctor documentation].
+This is an attribute reference {url-quickref}[that links this text to the AsciiDoc Syntax Quick Reference].

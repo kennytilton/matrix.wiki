@@ -1,0 +1,229 @@
+= The Matrix Difference
+:toc:
+
+Back in the 90s, we took a different approach to automatic state management. We started from individual
+properties of individual entities which we already were manipulating -- views, XHR requests,
+localStorage attributes -- and made them reactive.
+
+No separate "store" such as one finds in Flux, Redux, or Vuex was conceived.
+
+=== Redux design rationale
+tl;dr With state spread all over the GUI map, sometimes redundantly, any given control widget has a harder and hard time knowing what other view state to update. Their solution was two-fold:
+
+. move the state into an independent DAG called a "store";
+. and create a reactive scheme where "actions" can mutate a bit of the store
+and have it reliably propagated to its dependencies by "reducers".
+
+The idea is usually a good one, divide and conquer. So now we have reactive state neatly managed, and
+views and controllers just need to subscribe to the store and dispatch mutations to the store.
+
+Here in their own words is what drove Facebook to separate state and its reactive transformation to a space distinct from
+the application it is trying to control:
+
+[quote, Redux In-Depth Overview: https://facebook.github.io/flux/docs/in-depth-overview]
+____
+
+Flux eschews MVC in favor of a unidirectional data flow. When a user interacts with a React view, the view propagates an action through a central dispatcher, to the various stores that hold the application's data and business logic, which updates all of the views that are affected. This works especially well with React's declarative programming style, which allows the store to send updates without specifying how to transition views between states.
+
+We originally set out to deal correctly with derived data: for example, we wanted to show an unread count for message threads while another view showed a list of threads, with the unread ones highlighted. This was difficult to handle with MVC — marking a single thread as read would update the thread model, and then also need to update the unread count model. These dependencies and cascading updates often occur in a large MVC application, leading to a tangled weave of data flow and unpredictable results.
+
+Control is inverted with stores: the stores accept updates and reconcile them as appropriate, rather than depending on something external to update its data in a consistent way. Nothing outside the store has any insight into how it manages the data for its domain, helping to keep a clear separation of concerns. Stores have no direct setter methods like setAsRead(), but instead have only a single way of getting new data into their self-contained world — the callback they register with the dispatcher.
+____
+
+Matrix went in a different direction: we left the state where it was, wrapped it in Matrix artifacts, and imposed the orderly
+unidirectional flow on the state _in place_. Existing application entities were paired with Matrix `models`, and
+individual app entity properties were matched by model properties, each regulated by a Matrix `cell`.
+
+This uniform isomorphism made the Matrix application trivial to connect to the domain application.
+For example, to handle asynchronous Ajax requests, we concocted an XHR object with URL and response properties
+and made those reactive. The Ajax handler then fired when the URL changed, and this handler set the reactive
+response when invoked.
+
+
+=== Matrix brings state management to the doorstep of domain entities
+Matrix works by separate authoring of the state management of individual properties,
+and to entities' very existence :Rules can compute the children of an entity as just another value,
+and Matrix lifecycle internals arrange for new/lost entities to come/go gracefully.
+
+=== In a nutshell
+
+Matrix was designed from the beginning to provide:
+
+** efficient, glitch-free reactive dataflow;
+** a richer set of dataflow options; and
+** a superior developer experience (D/X):
+*** minimal boilerplate;
+*** transparent publish and subscribe.
+
+The D/X focus may be what React and Flux designers missed.
+Especially problematic are well-meant constraints on what information can be "seen"
+by view functions and control handlers; isolation as an unquestioned good means
+the developer must jump through hoops to get information needed to implement desired functionality.
+
+=== Maturity
+* Matrix has been in mostly private use/development for twent-five years;
+* implmentations exist for Common Lisp, Clojure/CLojureScript, and JavaScript;
+* has been integrated with straight HTML/CSS, ReactJS, ReactNative, and soon Dart/Flutter.
+
+=== Reactive/Dataflow capabilities
+* supports an internally consistent, efficient reactive dataflow model;
+* works transparently and automatically;
+* includes unique, advanced reactive features:
+** ephemeral properties;
+** anonymous properties;
+** contrained write options.
+* makes several design decisions that run counter to the conventional wisdom:
+** no VDOM;
+** no separate Flux store; and
+** no "TDD first" emphasis.
+
+=== Matrix encourages better U/X by making slicker UIs easier to express. So we do.
+
+=== The Matrix difference
+
+* Proxy `models`, not VDOM
+** (just pull in here that descriptive bit of the manifesto);
+** long-lived instances, collected in a tree structure;
+** `Model`s can have ad hoc reactive properties as needed;
+** Models can have different rules for the same property
+;
+** PDOM allows disparate obects like HTML DIVs and XHR requests to interact naturally:
+*** pull in here the quote justifying Flux with disparate state.
+* Reactive dataflow _in place_:
+** no separate Flux store with its own schema;
+** integrity/consistency of the store imposed by read/write internals:
+*** see "The Cells Manifesto" for details:
+* Omniscience:
+** a PDOM instance can see the entire Matrix;
+** other PDOM is reached by navigation is to parent or children, recursively;
+** lexical scope likewise preserves context.
+* Omnipotence:
+** PDOM controls can read any Matrix property, and assign to any "input" property in the entire Matrix;
+** PDOM property observers can likewise read/write anywhere in the Matrix;
+** cycles are detected dynamically, coherent state change ensured algorithmically.
+
+=== Matrix vs. Redux
+Redux was designed to solve this problem:
+
+[quote, Redux vs Vuex for state management, www.codementor.io/@petarvukasinovic]
+____In the past it was not uncommon to have pieces of state across our application tucked
+inside of controllers, services, routes, directives (AngularJS), local storage,
+session storage, cookies, and some other alternatives.____
+
+Where Redux smooths over that diversity by collecting all that state
+ in a separate store with a single, coherent schema, Matrix embraces the natural program structure, wrapping
+individual properties of individual entities in sufficient Matrix glue for them to perform ensemble with other
+such state. Matrix applies state management _in place_, if you will.
+
+Both approaches have their appeal. Redux offers the reliable maintenance of a coherent, manually-derived
+schema more or less tightly aligned with application code. Matrix ensures the coherence of native application elements
+by automatically identifying dependencies between state.
+
+=== What does the Matrix library offer?
+Matrix software offers third-generation state management to Flux's second generation.
+
+State dependencies are established automatically, from code written
+naturally, by recording variable access. This eliminates explicit subscription.
+
+Simple HLL assignment to program variables propagates through the dependency graph
+as part of the HLL assignment, eliminating explicit events and their dispatch.
+
+Put another way, "No boilerplate."
+
+=== Why adopt a new state management engine?
+Better developer experience, 3x productivity.
+
+=== How mature is Matrix core?
+Matrix nee Cells nee Semaphors was first conceived by accident in the 1990s, while trying to solve a GUI layout problem
+using Mac OS 9 Quickdraw from MCL, Macintosh Common Lisp. It has been applied to very hard problems in document management
+and education. See tiltonsalgebra.com
+
+Matrix front-end integrations vary in age, with the newest WIPs being ReactJS and ReactNative. ClojureDart is on our radar.
+
+=== Cells and Matrix
+Matrix offers state management at the property level, co-locating the full derivation of a property in a
+single function with lexical scope and the entire Matrix available as parameters. Barring cycles.
+
+We call an object, whose properties are managed by Cell, a Model.
+
+Because these Models change state and behavior in
+response to changing dependencies, we like to think of them as _working models_.
+
+=== Object re-use: The Grail
+Different instances of the same class can be given different formulas for the same property. The commonality,
+then, is the semantic associated with a property and how other code uses the value, because clients will not
+know the specific derivation used for a property of _this_ instance.
+
+=== Comparable art
+Garnet KR, FrTime, Hoplon/Javelin, Binding.scala, MobX, and please let us know about others.
+
+=== Implementations
+Common Lisp, Clojure/ClojureScript, JavaScript.
+
+=== Web integrations
+Plain HTML/CSS, qooxdoo.js, ReactJS, ReactNative, and RSN ClojureDart.
+
+=== Tag lines
+* Think "automatic vs. manual memory management", for those of you
+unlucky enough to have done the latter.
+* Matrix makes a certain class of software an order of magnitude easier to build than with Flux.
+
+=== Bad ideas
+* "Next Gen" in the sense of https://en.wikipedia.org/wiki/Programming_language_generations[programming
+ language progression]. Matrix is to Flux as Fortran or Lisp were to assembler language.
+
+
+=== What applications are in this class?
+Abstractly,any application involving a variety of long-lived, interdependent state which must be kept self-consistent
+in the face of an unpredictable stream of a variety of asynchronous events.
+
+Concretely, our drivng example is any front-end GUI application, but another is
+a RoboCup client "playing" football hosted by a UDP server, with no GUI involved.
+
+A non-example would be any ETL application. The data is voluminous but each row is
+processed in isolation, so no state must be maintained to guide their transformation.
+
+
+=== Highlights:
+Matrix works:
+
+* with any application state, not just the view;
+* without boilerplate coding; and
+* transparently and automatically, without explicit events or subscriptions.
+
+More grandly, Matrix facilitates a 10x programming paradigm for a certain class of application.
+
+=== What do I do with the Matrix core?
+Being generic, the Matrix core can be integrated easily with any given target library by anyone
+familiar with Matrix. These targets can be as simple as XHR or as substantial as HTML/CSS itself.
+For newcomers to Matrix, existing integrations are available:
+
+* XHR;
+* the qooxdoo JS library;
+* the RoboCup virtual client;
+* JS charting libraries;
+* HTML/CSS;
+* ReactJS; and
+* ReactNative.
+
+=== Advanced features:
+
+* custom equality tests for deciding if a property changed;
+* lazy evaluation and propagation (three kinds);
+* ephemerality (to model events); and
+* external effect management, for when the app must operate on the outside world in an orderly
+fashion dictated by external systems.
+
+
+=== How does it compare to Flux?
+Matrix is third generation state management to Flux's second generation,
+making a certain class of application an order of magnitude easier to build.
+
+
+= Blah blah
+
+=== Reversing application flow
+The Matrix library provides an all-encompassing state management API that effectively reverses
+the developer view of application flow. Where before the model was reactive, to pull,
+the metaphor now is to push, or causative.
+
