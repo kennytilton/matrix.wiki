@@ -1,5 +1,7 @@
 === https://github.com/kennytilton/matrix/wiki/introduction.adoc[Introduction]
 
+=== https://github.com/kennytilton/matrix/wiki/introduction-ascii.asciidoc[Introduction Ascii]
+
 // = https://github.com/kennytilton/matrix/wiki/The-Matrix-FAQ[FAQ]
 
 === https://github.com/kennytilton/matrix/wiki/01-Cells[Cells]
