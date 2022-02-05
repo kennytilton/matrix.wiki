@@ -136,6 +136,8 @@ One user used it with a physics engine for their PhD thesis, and another Lisper 
 
 I myself have used Cells for this 80kloc http://tiltonsalgebra.com/#[Algebra web site], driving the qooxdoo JS library from a Lisp server. We also used it to build an 100kloc enterprise system for clinical drug trial management that attracted IBM's support. In that system, because we used a persistent Common Lisp Object database, we were able to connect the front end reactively to the database. That story is https://tilton.medium.com/my-biggest-common-lisp-project-8324547b8846[here].
 
+
+
 Most recently, Matrix+JS+HTML/CSS was used to build a Hacker News monthly https://kennytilton.github.io/whoishiring/["Who's Hiring" search tool]. That is the JavaScript+HTML/CSS stack.
 
 GUIs aside, I also used Cells to build a https://www.robocup.org/leagues/23[RoboCup Soccer League] virtual player, where inputs and outputs were over a UDP socket. Fun note: this application finally broke Cells because of glitches (I knew they were there), and I had to execute glitch-free Cells 3.0.
