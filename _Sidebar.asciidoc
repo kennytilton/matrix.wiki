@@ -1,4 +1,4 @@
-=== https://github.com/kennytilton/matrix/wiki/introduction.adoc[Introduction]
+=== https://github.com/kennytilton/matrix/wiki/introduction[Introduction]
 
 === https://github.com/kennytilton/matrix/wiki/introduction-asciidoc.asciidoc[Introduction Ascii]
 
