@@ -5,14 +5,12 @@ Kenneth Tilton <kentilton@gmail.com>
 :icons: font
 :url-quickref: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
 
-This could be a preamble!
-
-=== 30,000 feet
-
 ==== terminology/stacks
 We describe below a system that has been implemented in Common Lisp, Clojure/ClojureScript, and JavaScript. Terminology perforce strives for agnosticism. Specifically, CLJ/S does not have an object system. When we say "type", in CLJ/S we refer to a property `:type` of a map we refer to as an `object`.
 
 While we are on stacks, we have integrated the matrix engine with front ends of straight HTML/CSS, React for web, and React Native. We eagerly await Clojure Dart to wrap that.
+
+== overview
 
 ==== key data structures
 Matrix works off two data structures, `models` and `cells`:
@@ -48,14 +46,16 @@ Two big takeaways. First, since the `kids` of a model are computed, the overall 
 
 Second, we can navigate from any object in a matrix to any other object. This will prove to be a huge win.
 
-=== 20,000 feet
+== in depth
 
 Now things get interesting.
 
 ==== different rules for different instances of the same type. and more.
-The astute reader will have discerned that, since cells are provided at instantiation time, cells with different rules can be provided for the same property of different instances. e.g., Two different DIV proxies can have different rules for the `class` property.
+The astute reader will have discerned that, since cells are provided at instantiation time, cells with different rules can be provided for the same property of different instances.
 
-Very handy, of course. Now we do not need to sub-class DIV, or any other type, to express the specifics of any given usage of that type. And we are not done.
+e.g., Two different DIV proxies can have different rules for the `class` property.
+
+Very handy, of course. Because of that, we do not need to sub-class DIV, or any other type, to express the specifics of any given usage of that type. And we are not done.
 
 ===== same rule, different rule
 When we provide a ruled cell to a new model instance, we open code the rule at the same time. In any of our three host languages, we can capture lexical state and further tailor a cell.
@@ -68,11 +68,9 @@ Since JS and CLJ/S are prototype-oriented, when instantiating a proxy DIV, or an
 ===== the Grail: OOPS reuse
 Ad hoc ruled cells deliver the elusive grail of OOPS, reusability.
 
-The _expression_ of a DIV classname is still fixed, but its _derivation_ can vary to suit a given DIV usage. So Matrix cheats to achieve reuse: Matrix model types just do not determine as much about an instance.
+The _expression_ of a DIV classname is still fixed, but its _derivation_ can vary to suit a given DIV usage. So Matrix cheats to achieve reuse: Matrix model types just do not determine as much about an instance. DIVs, or any type of object, are now reusable. Yay.
 
-DIVs, and any type of object, are now reusable. Yay.
-
-NEED A VISUAL BREAK HERE
+== the developer experience
 
 Now things get controversial.
 

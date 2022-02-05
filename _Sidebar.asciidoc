@@ -1,5 +1,3 @@
-=== https://github.com/kennytilton/matrix/wiki/introduction-adoc[Introduction ADOC]
-
 === https://github.com/kennytilton/matrix/wiki/introduction[Introduction]
 
 // = https://github.com/kennytilton/matrix/wiki/The-Matrix-FAQ[FAQ]
