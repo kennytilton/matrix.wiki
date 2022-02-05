@@ -12,7 +12,7 @@ This could be a preamble!
 ==== terminology/stacks
 We describe below a system that has been implemented in Common Lisp, Clojure/ClojureScript, and JavaScript. Terminology perforce strives for agnosticism. Specifically, CLJ/S does not have an object system. When we say "type", in CLJ/S we refer to a property `:type` of a map we refer to as an `object`.
 
-While we are on stacks, we have integrated the matrix engine with straight HTML/CSS, React for web, and React Native. We eagerly await Clojure Dart to wrap that.
+While we are on stacks, we have integrated the matrix engine with front ends of straight HTML/CSS, React for web, and React Native. We eagerly await Clojure Dart to wrap that.
 
 ==== key data structures
 Matrix works off two data structures, `models` and `cells`:
@@ -120,21 +120,25 @@ Because Matrix works at the property granularity, it can do more with the reacti
 * _lazy_ cells -- of three varieties! -- let us retrain reactive data flow incurred by specific cells when the normal eagerness overloads the system.
 
 == Pedigree
-Matrix began as Semaphors back in 1996. When shared with the yobbos of comp.lang.lisp, I was hounded into changing the name to Cells, which I got from Guy Steele's Constraints PhD thesis usage. It resonates with spreadsheet cells and CL Cells work like them so fine.
+Matrix began as Semaphors back in 1996. The yobbos of comp.lang.lisp hounded me into changing the name to Cells, which I got from Guy Steele's Constraints PhD thesis usage. It resonates with spreadsheet cells and Cells work like those, so fine.
 
-Note that the yobbos then ignored Cells, because Lisp programmers do not do GUIs, and yobbos specifically just harass new library developers over the name. See "split-sequence", nee "partition".
+=== origin story
+Cells got invented accidentally to solve a problem with ordering complex graphical layout on the Mac OS 9 using QuickDraw. This was before layout libraries like HTML's existed. That story is https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[here]. It might be the fastest way to understand Matrix internals.
 
-Cells got invented accidentally to solve a problem ordering complex graphical layout on the Mac OS 9 using QuickDraw. This was before layout libraries like HTML's existed. The story is here. LINK
+We knew in a day that Cells was amazing. It just worked. We thought it would fail when we asked it to reactively generate new reactive structure--not just geometry--but it did not. And when that worked, we knew it was deeply correct. Cells wanted to be written.
 
-Cells was used next to drive HTML/CSS from a server, then Tcl/Tk, then a computer science professor in Greece ported the Tcl/Tk version to Gtk.
+And it had been written. Not only that, it was a contrib on the Macintosh Common Lisp CD we were using to develop Cells. Just spotted it on Github: https://github.com/ury-marshak/kr[Garnet/KR].
+
+=== cells at work
+Cells was used next to drive HTML/CSS from a server, then Tcl/Tk, and then a computer science professor in Greece ported the Tcl/Tk version to Gtk.
 
 One user used it with a physics engine for their PhD thesis, and another Lisper uses Cells regularly.
 
-I myself have used it for this Algebra web site LINK, driving qooxdoo from a Lisp server. We also used it to build an enterprise system for clinical drug trial management that attracted IBM's support. In that system, because we used a persistent Common Lisp Object database, we were able to connect the front end reactively to the databse. That story is here.
+I myself have used Cells for this 80kloc http://tiltonsalgebra.com/#[Algebra web site], driving the qooxdoo JS library from a Lisp server. We also used it to build an 100kloc enterprise system for clinical drug trial management that attracted IBM's support. In that system, because we used a persistent Common Lisp Object database, we were able to connect the front end reactively to the database. That story is https://tilton.medium.com/my-biggest-common-lisp-project-8324547b8846[here].
 
-Most recently, Matrix+JS+HTML/CSS was used to build a Hacker News monthly "Who's Hiring" search tool. LINK
+Most recently, Matrix+JS+HTML/CSS was used to build a Hacker News monthly https://kennytilton.github.io/whoishiring/["Who's Hiring" search tool]. That is the JavaScript+HTML/CSS stack.
 
-GUIs aside, I also used Cells to build a R0boCup virtual player LINK, where inputs and outputs were over a UDP socket. Fun note: this application finally broke Cells because of glitches (I knew they were there), and I had to execute glitch-free Cells 3.0. Fun note #2: we independently hit on the same trick as MobX: ensure another Cell is current when reading it.
+GUIs aside, I also used Cells to build a https://www.robocup.org/leagues/23[RoboCup Soccer League] virtual player, where inputs and outputs were over a UDP socket. Fun note: this application finally broke Cells because of glitches (I knew they were there), and I had to execute glitch-free Cells 3.0.
 
 
 
