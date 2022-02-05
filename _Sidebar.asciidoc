@@ -2,12 +2,6 @@
 
 === https://github.com/kennytilton/matrix/wiki/introduction-asciidoc[Introduction]
 
-https://github.com/kennytilton/matrix/wiki/introduction-asciidoc[Intro Pasted URL]
-
-==== https://github.com/kennytilton/matrix/wiki/introduction-asciidoc[Intro Pasted URL header]
-
-// = https://github.com/kennytilton/matrix/wiki/The-Matrix-FAQ[FAQ]
-
 === https://github.com/kennytilton/matrix/wiki/01-Cells[Cells]
 ////
 == Integrity
