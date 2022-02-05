@@ -1,6 +1,6 @@
-=== https://github.com/kennytilton/matrix/wiki/introduction.adoc[Introduction]
+=== https://github.com/kennytilton/matrix/wiki/introduction-adoc.adoc[Introduction ADOC]
 
-=== https://github.com/kennytilton/matrix/wiki/introduction-asciidoc.asciidoc[Introduction Ascii]
+=== https://github.com/kennytilton/matrix/wiki/introduction.asciidoc[Introduction]
 
 // = https://github.com/kennytilton/matrix/wiki/The-Matrix-FAQ[FAQ]
 
