@@ -3,6 +3,91 @@
 :icons: font
 :url-quickref: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
 
+== tl;dr
+Matrix combines familiar reactive front-end ingredients in a subtly different way to produce what a happy few of us have found to be a dramatically superior development experience for over twenty-five years.
+
+Having spent the past few years getting to know an exceptionally good Flux-like framework, ClojureScript `re-frame`, I have decided Matrix differs enough to be worth sharing.
+
+Since Matrix presents a combination so novel, and the Flux pattern is so ubiquitous, it seems best to present it in comparison with other popular reactive libraries.
+
+JavaScript https://mobx.js.org/README.html[MobX], but not https://mobx-state-tree.js.org/intro/welcome[MST], seems closest, by the way.
+
+=== shared features
+Matric shares many reactive features with MobX/MST, ClojureScript re-frame, Redux, binding.Scala, FrTime, CLJS Hoplon/Javelin, and Vuex. Matrix combines them differently.
+
+===== state is managed by a core reactive engine. duh.
+
+* the reactive engine is efficient, never propagating a single state change twice to the same dependency, and pruning dependencies after every calculation;
+* Matrix guards against transient state inconsistencies known as https://en.wikipedia.org/wiki/Glitch[glitches];
+
+===== state is managed "in place"; no Flux-pattern external store
+Matrix manages the values of individual properties of application objects _in place_ there is no secondary store to define, maintain, dispatch actions/events to, or to which we must subscribe.
+
+There _is_ a uni-directional DAG, but it is maintained automatically by Matrix internals when it sees one property reading another; the DAG is an uncontrived emergent property of the computed properties we create to build our application.
+
+===== all state--model, view, and otherwise--can be managed
+Views are reactive, yes, but so also can be domain models, XHRs, localStorage, the system clock--we can wrap anything in straightforward Matrix glue to make anything reactive.
+
+===== global scope
+Like Flux stores, the reactive DAG is freely accessible to computed state; a property formula can use any other property.
+
+Unlike Flux, Matrix properties see a naturally _scoped_ DAG, the scope coming from the fact that formulas traverse inside out the application hierarchy.
+
+Likewise, an event handler can act on any state it likes, but again it typically finds state in a naturally scoped inside-out fashion searching from `this`, if you will, of the handler.
+
+===== transparency. no publish or subscribe
+Property formulas just read normally the values they need, using conventional HLL readers. In CLJS, lacking an OO mechanism, a generic Matrix reader or writer must be used, though we can hide even that in generated getters if we like. In JS and Common Lisp, Matrix objects are native class instances that hide readers and setters via `define_property` or `slot_value`.
+
+In any language, the readers and writers can be called freely from outside formulas.
+
+===== side effects are supported per property
+When property values change, often side effects are required.
+
+e.g., When a widget desides its `disabled` property is true, the DOM element must have the `disabled` attribute added.
+
+Matrix allows side effects for any property. Under "unique features" INTERNAL LINK we will see how Matrix extends their expressiveness.
+
+
+=== unique features
+Some things we find only in Matrix.
+
+===== ad hoc reactive properties
+A problem with OO is getting specific behavior out of a class when we go to code up some feature, and the class _almost_ does what we want, but not quite.
+
+What to do? Add another property to the class to make it more configurable? Sub-class the class and tailor the sub-class to the specifal requirements?
+
+With Matrix, the developer can use the same class/type and simply provide different formulas for a particular property, or extend the class with a useful new ad hoc property.
+
+===== more powerful reactivity
+The two broad types of reactivity are `ruled` and `input`, and in ruled/computed properties we normally just read other properties. Matrix offers more.
+
+* `ephemeral` properties take on a value, propagate, and then silently (no propagation) revert to null or some other designated "base" value. These are great for modeling events, which _happen_ and then are over;
+* `lazy` properties, of three varieties, let developers throttle data flow selectively;
+* `synapses` are like internal functions to a surrounding function: they let a property use a nested reactive property to modulate the data flow without declaring a separate property and complicating an object's interface.
+
+===== sophisticated side effect handling
+Side effects have a sophisticated implementation tightly integrated with the reactive flow:
+* side effect code is guaranteed to see consistent data (no glitches);
+* when necessary, the reactive engine can be initialized with a helper function to manage the execution of side effects if necessary;
+* side effects can "chain" data flow by writing to other properties, in a way strictly controlled to avoid `glitches`.
+
+===== aside: object reuse
+* properties determine how a value is expressed, modulo side-effects, but not how it is derived:
+** different instances of the same type of object can have different rules for the same property;
+*** ...so there is no need to sub-class a type to tailor its behavior;
+** instances of an object type can be instantiated with ad hoc properties;
+*** ie, protoype-like new cells can tailor a type's use;
+** these two flexibilities deliver on OO reuse.
+
+===== miscellany
+* view functions fall prey to the OO objection: they are too rigid, not reusable, and cannot be concocted on the fly. The developer has to stop, go define a named component, then come back and use it. Ew.
+
+===== mention especially the async win
+Because Matrix is property-oriented, async externals makes things like XHR or even the system clock trivial to work into the larger app; we can just take, say, XHR response and assign it to a reactive "response" property of an XHR proxy and let the information propagate throughout the application.
+
+
+= archive
+
 ==== terminology/stacks
 We describe below a system that has been implemented in Common Lisp, Clojure/ClojureScript, and JavaScript. Terminology perforce strives for agnosticism. Specifically, CLJ/S does not have an object system. When we say "type", in CLJ/S we refer to a property `:type` of a map we refer to as an `object`.
 
