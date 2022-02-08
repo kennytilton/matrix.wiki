@@ -3,6 +3,94 @@
 :icons: font
 :url-quickref: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
 
+=== nitty gritty
+Matrix began as Common Lisp `Cells`, and has now been ported to Clojure/ClojureScript and original JavaScript.
+
+While it offers reactive data flow in general, the big win comes when applied to GUI progeamming. The Common Lisp version has integrations with qooxdoo.js, Tcl/Tk, and OpenGL. The JS version has been integrated with straight HTML/CSS, and the CLJS version has integrations of varying maturity with HTML/CSS, ReactNative, and React for the web.
+
+=== history
+Cells was stumbled upon, re-inventing prior art, in the mid 1990s. The https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[origin story] will in fact be a great aid to grokking Matrix, especially for those of us who do not enjoy reading unmotivated magic.
+
+More write-ups and links to live demos can be found in the bibliography below.
+
+=== matrix
+Most of how Matrix helps build GUI apps will be familiar to the GUI-savvy reader. Matrix just arranges the same things differently.
+
+==== objects and properties, models and cells
+A Matrix app consists of a tree, the matrix, of objects whose properties are made reactive with structures we call `cells`. We call the objects `models`, in the sense that they are working models given that they react to change around them.
+
+The model objects are:
+
+* maps in CLJ/S, with a type property that is a subtype of ::model;
+* class instances in JavaScript; and
+* CLOS instances in Common Lisp.
+
+The properties are CLJ/S map key-value pairs, CLOS slots, or JS members. As mentioned, they get their reactive powers from structures called `cells`. As a shorthand, we call such properties `cells` themselves.
+
+==== cell types
+Cells are quite sophisticated little reactive mediators, but for now we just need to know that their are two fundamental kinds of cells:
+
+* `ruled`, or formulaic, cells have a function that computes the value for the associated property of an instance. The instance itself is avail as `me`, akin to `this` or `self; and
+* `input` cells, which can be assigned to like any program variable, or atom in CLJ/S. We say "input" adopting the viewpoint of the overall data flow structure: it cannot be rules all the way down. These are usually set by event handlers accepting state from outside the aplication, be they mouse clicks or XHR responses.
+
+==== property-oriented data flow
+We mentioned how _properties_ get their reactive power. We did not mention _models_.
+
+All data flow is between properties. As just described, a "ruled" property can be defined as a function of other properties. When one of those properties changes, the computed property will be re-computed. Without https://en.wikipedia.org/wiki/Glitch[glitches], if you know your reactive art.
+
+==== Matrix, the tree and the name
+We said a Matrix app was a tree of models.
+
+All models have two properties:
+* `parent`, not a `cell`-mediated property, not mutable during the life of a model, and for life-cycle reasons must be provided when instantiating a model; and
+* `kids`, the optional children of a model, and optionally a ruled cell.
+
+That makes our tree. The fact that `kids` is ruled means the matrix tree can change shape dynamically in response to events.
+
+Indeed, every matrix application starts out with a single model instance being instantiated, then growing from that seed as the first `kids` rule gets evaluated and spawns recursively the descendants that will form the initial state of the app, perhaps a full-blown landing page.
+
+Hence the name "matrix".
+
+[quote, Merriam-Webster.com]
+____
+ma·​trix | \ ˈmā-triks \:
+something in which something else develops or forms
+____
+
+==== omniscience and omnipotence
+The astute reader will have noticed that, because a model knows its parent as well as its children, and because a rule has the the model available in `me`, rule code can navigate to any other object to get a value for its computation.
+
+Likewise, an event handler can navigate anywhere in the application to set an input cell. Gasp.
+
+===== _scoped_ global reach
+In practice, this is not a problem. Consider that navigation is not a global jump to a global reference. Our global _reach_ is had by navigating outwards from `me`. We can write our own traversal, or use a Matrix utility that has a bunch of options to constrain this search, which defaults to checking:
+
+* `me`;
+* my children, depth first, left-to-right;
+* recursively checking my parent, which skips `me` when checking its children, my siblings; and
+* stopping when it finds the model whose value I want, which model specified by a test I provide.
+
+==== instance-oriented programming
+Getting a bit into the D/X (developer experience) weeds, at the time we instantiate models, different instances of the same type can be provisioned with different cells for the same property. eg, two DIV proxies can have two different rules for deciding the `class` of the DIV.
+
+==== the Grail: object re-use
+The astute reader will notice that the Grail of OO re-use has been found, albeit by cheating: a type is reusable because, while the _expression_ of, say, a DIV class is fixed, its _derivation_ can now vary to suit a given use. ie, types just do not dictate as much as they once did.
+
+Wait till you see how we leverage this to give a DIV an async timer.
+
+==== _universal_ reactivity
+One difference with Matrix is that all long-lived application state consists of models and cells. View elements, domain objects, XHRs, localStorage, the system clock, and anything else we need reactive all get wrapped in proxy models. Because the reactive paradigm works so well, we want as much as possible to be reactive.
+
+Reactivity is a contagious paradigm, and Matrix encourages its spread.
+
+
+
+==== no separate store
+The astute reader will have noticed that a separate store for uni-directional, coherent data flow is not needed. More accurately, the entire application now has a uni-directional, coherent DAG as its skeleton.
+
+
+
+
 Where standard frameworks make us build up applications like building an aircraft carrier out of Legos, Matrix lets us paint the whole application in broad brush strokes, as if we were starting a landscape with sky, mountains, and a lake. We start with the large structure before us all at once. Only as we drill down to greater and greater detail do we eventually decide to take part of the larger source structure our into a separate function; there is no isolation for isolation's sake. We keep the code as much as possible in front of us, so we can manipulate it easily, moving chunks of the application about like pieces of furniture in a room.
 
 Naturally, we also break out chunks of interface when we have a repeating component, perhaps because we spot a way some specific structure can be made reusable if we make some characteristics into parameters, but most often because the design calls for repeating components, such as with the individual items of a to-do list.
