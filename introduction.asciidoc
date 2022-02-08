@@ -3,30 +3,84 @@
 :icons: font
 :url-quickref: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
 
-== tl;dr
-Matrix combines familiar reactive front-end ingredients in a subtly different way to produce what a happy few of us have found to be a dramatically superior development experience for over twenty-five years.
+Where standard frameworks make us build up applications like building an aircraft carrier out of Legos, Matrix lets us paint the whole application in broad brush strokes, as if we were starting a landscape with sky, mountains, and a lake. We start with the large structure before us all at once. Only as we drill down to greater and greater detail do we eventually decide to take part of the larger source structure our into a separate function; there is no isolation for isolation's sake. We keep the code as much as possible in front of us, so we can manipulate it easily, moving chunks of the application about like pieces of furniture in a room.
 
-Having spent the past few years getting to know an exceptionally good Flux-like framework, ClojureScript `re-frame`, I have decided Matrix differs enough to be worth sharing.
+Naturally, we also break out chunks of interface when we have a repeating component, perhaps because we spot a way some specific structure can be made reusable if we make some characteristics into parameters, but most often because the design calls for repeating components, such as with the individual items of a to-do list.
 
-Since Matrix presents a combination so novel, and the Flux pattern is so ubiquitous, it seems best to present it in comparison with other popular reactive libraries.
+The spirit, though, is to be able to have as much as possible in front of us at once, until it actually becomes cumbersome or reusability beckons. Note that this is no different than regular functions: we break out functions if we see sub-functions, or if the code just gets unmanageably long. But if we carve out for the sake of carving out, we just scatter the code and make the flow and structure harder to see.
 
-JavaScript https://mobx.js.org/README.html[MobX], but not https://mobx-state-tree.js.org/intro/welcome[MST], seems closest, by the way.
+With matrix, we can write 25 lines or more of view code that is tantamount to writing a dozen separate view functions. What looks like one view function in Matrix actually creates separately rendered chunks of DOM. The efficiency is there, but the semantics do not get exploded like a parts diagram. Indeed, we commonly make large-scale changes to a GUI app just by moving 5 lines of code here and five there. Linkages are fine, unlike with React and its props being passed around. They aspired to flexibility with "pure" components but ended up making things insanely brittle. The right way was simply to let components reach out as they need to.
+
+"The right way was simply to let components reach out as they need to." This is where the global reach pays off. There is little chance I can break global reach by shuffling view elements; it would take quite an unusual visual rearrangement and indeed prolly entail also a deep functional change that would cause a profound state exchange reworking anyway.
+
+
+
+== The Matrix tl;dr
+
+* efficient, glitch-free reactive engine with deep support for side effects
+* manages all application state--model, view, XHR, system clock, localStorage
+* manages state "in place"--no separate Flux-pattern store
+** all state is managed at the property level
+*** our focus is nicely limited
+*** property derivations have _scoped_ global reach if needed
+* transparent, automatic state dependency management--no publish, subscribe, or action dispatch
+** just read and write app properties
+* no source pre-processing-- a run-time API handles everything
+* dynamic per-instance rules and properties to co-locate specific app functionality right with the view
+* handles async as a matter of reactive course
+
+== auto-bibliography
+Here are other Matrix write-ups and on-line working code using the JS version of Matrix, with the better write-ups first:
+
+===== Obligatory https://github.com/kennytilton/mxtodomvc[TodoMVC, in CLJS]
+This is both a high quality write-up _and_ a working TodoMVC implementation.
+
+Scroll down to the end of the read-me to find a link to part II of the write-up, which then leads to part III, a crazy deep dive into the detailed flow of a state change. It reminds us of how many things we need to get right when changes happen--and TodoMVC is rather primitive when it comes to interdependency.
+
+===== The evolution of a CodeSandbox quotations carousel, https://tilton.medium.com/simplejx-aweb-un-framework-e9b59c12dcff[SimpleJX: A Web Un-framework, in JS]
+
+"Un-Framework"? The name is a callback to "The Un-Cola", which those of you over sixty will recall. The idea is to do great things with reactive programming without introducing a heavy mechanism such as Flux. The quotation carousel of "simplicity" quotations is crazy slick but just uses HTML and the system clock.
+
+===== Matrix, https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[The Origin Story]
+No joke, this is exactly how I stumbled onto re-inventing Matrix. It happens also to be an ideal intro into how Matrix works, because you can see how we got from "pull" to "push", hence reactive data flow.
+
+If, like me, reading about some magical library drives you nuts until you have some grasp of how it works, this is ten-minute read that will fill in that gap.
+
+===== The https://tilton.medium.com/the-cells-manifesto-b21ed10329f0[Cells Manifesto] classic
+Surprisingly complete and comprehensive, given that I knocked it off in one sitting in about two hours, when I just meant to do a quick overview. Strongly recommended for the bit on "Data Integrity".
+
+===== CodePen JS https://codepen.io/kennytilton/pen/mXQNYR[Matrix Intro]
+This is an application within an application, if you can beleive that. The CodePen code presents the evolution of maybe half of TodoMVC, which is also a working example. I scare myself sometimes.
+
+===== Working applications
+OK, these are not write-ups, they are just showcase apps developed with Matrix:
+
+* A search tool for Hacker News's monthly AskHN question, https://kennytilton.github.io/whoishiring/[Who's Hiring browser]. This is the JS version, using HTML/CSS `mxWeb` as the front-end platform.
+* http://tiltonsalgebra.com/#[Tilton's Algebra], built with Allegro Common Lisp Cells driving the qooxdoo JS library.
+
+
+== Matrix: Same But Different
+Matrix combines familiar reactive front-end ingredients in subtly different ways, and adds radically different _coding_ capabilities, to produce what a happy few of us have found to be a dramatically superior GUI development experience for over twenty-five years.
+
+The unifying theme of these differences is:
+
+* more powerful reactive mechanisms; and
+* fewer hurdles to jump to access state.
+
+If the reader checks the Matrix https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[origin story] from back in the 90s, when we were programming Mac OS 9 interfaces with QuickDraw, they will see early and often an emphasis on the developer experience.
+
+Now, having spent the past few years getting to know an exceptionally good Flux-like framework, ClojureScript `re-frame`, it seems Matrix differs enough from the state of front-end art to be worth sharing.
+
+// JavaScript https://mobx.js.org/README.html[MobX], but not https://mobx-state-tree.js.org/intro/welcome[MST], seems closest, by the way.
 
 === shared features
-Matric shares many reactive features with MobX/MST, ClojureScript re-frame, Redux, binding.Scala, FrTime, CLJS Hoplon/Javelin, and Vuex. Matrix combines them differently.
+Since Matrix presents a combination so novel, it seems best to present it in comparison with other popular reactive libraries, such as MobX/MST, ClojureScript re-frame, Redux, binding.Scala, FrTime, CLJS Hoplon/Javelin, and Vue.js/Vuex. Matrix just combines them differently.
 
 ===== state is managed by a core reactive engine. duh.
 
-* the reactive engine is efficient, never propagating a single state change twice to the same dependency, and pruning dependencies after every calculation;
 * Matrix guards against transient state inconsistencies known as https://en.wikipedia.org/wiki/Glitch[glitches];
-
-===== state is managed "in place"; no Flux-pattern external store
-Matrix manages the values of individual properties of application objects _in place_ there is no secondary store to define, maintain, dispatch actions/events to, or to which we must subscribe.
-
-There _is_ a uni-directional DAG, but it is maintained automatically by Matrix internals when it sees one property reading another; the DAG is an uncontrived emergent property of the computed properties we create to build our application.
-
-===== all state--model, view, and otherwise--can be managed
-Views are reactive, yes, but so also can be domain models, XHRs, localStorage, the system clock--we can wrap anything in straightforward Matrix glue to make anything reactive.
+* the Matrix reactive engine is efficient, never propagating a single state change twice to the same dependency, and pruning dependencies after every calculation;
+* Matrix optionally emits side effects when it sees individual properties take on new values.
 
 ===== global scope
 Like Flux stores, the reactive DAG is freely accessible to computed state; a property formula can use any other property.
@@ -50,6 +104,15 @@ Matrix allows side effects for any property. Under "unique features" INTERNAL LI
 
 === unique features
 Some things we find only in Matrix.
+
+===== state is managed "in place"; no Flux-pattern external store
+
+Matrix manages the values of individual properties of application objects _in place_; there is no secondary store as in the Elm architecture and Flux pattern.
+
+There _is_ a uni-directional DAG, but it is maintained automatically by Matrix internals when it sees one property reading another; the DAG is an uncontrived emergent property of the computed properties we create to build our application.
+
+===== all state--model, view, and otherwise--can be managed
+Views are reactive, yes, but so also can be domain models, XHRs, localStorage, the system clock--we can wrap anything in straightforward Matrix glue to make anything reactive.
 
 ===== ad hoc reactive properties
 A problem with OO is getting specific behavior out of a class when we go to code up some feature, and the class _almost_ does what we want, but not quite.

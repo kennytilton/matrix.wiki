@@ -42,8 +42,8 @@ response when invoked.
 
 === Matrix brings state management to the doorstep of domain entities
 Matrix works by separate authoring of the state management of individual properties,
-and to entities' very existence :Rules can compute the children of an entity as just another value,
-and Matrix lifecycle internals arrange for new/lost entities to come/go gracefully.
+and to entities' very existence: rules can compute the children of an entity as just another value,
+and Matrix lifecycle internals will arrange for new/lost entities to come/go gracefully.
 
 === In a nutshell
 
@@ -82,7 +82,6 @@ the developer must jump through hoops to get information needed to implement des
 === The Matrix difference
 
 * Proxy `models`, not VDOM
-** (just pull in here that descriptive bit of the manifesto);
 ** long-lived instances, collected in a tree structure;
 ** `Model`s can have ad hoc reactive properties as needed;
 ** Models can have different rules for the same property
