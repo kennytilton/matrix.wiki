@@ -108,7 +108,7 @@ something in which something else develops or forms
 ____
 
 ==== omniscience and omnipotence: global reach
-The astute reader will have noticed that, because a model knows its parent as well as its children, and because a rule has the model lexically available in `me`, rule code can navigate from `me1 to any other object to get a value for its computation.
+The astute reader will have noticed that, because a model knows its parent as well as its children, and because a rule has the model lexically available in `me`, rule code can navigate from `me` to any other object to get a value for its computation.
 
 Likewise, an event handler can navigate anywhere in the application to set an input cell.
 
