@@ -732,4 +732,35 @@ The text at the end of this sentence is cross referenced to <<_third_level_headi
 == First level heading
 
 This is a link to the https://docs.asciidoctor.org/home/[Asciidoctor documentation].
+
 This is an attribute reference {url-quickref}[that links this text to the AsciiDoc Syntax Quick Reference].
+
+
+
+= archive starts here
+
+Where standard frameworks make us build up applications like building an aircraft carrier out of Legos, Matrix lets us paint the whole application in broad brush strokes, as if we were starting a landscape with sky, mountains, and a lake. We start with the large structure before us all at once. Only as we drill down to greater and greater detail do we eventually decide to take part of the larger source structure our into a separate function; there is no isolation for isolation's sake. We keep the code as much as possible in front of us, so we can manipulate it easily, moving chunks of the application about like pieces of furniture in a room.
+
+Naturally, we also break out chunks of interface when we have a repeating component, perhaps because we spot a way some specific structure can be made reusable if we make some characteristics into parameters, but most often because the design calls for repeating components, such as with the individual items of a to-do list.
+
+The spirit, though, is to be able to have as much as possible in front of us at once, until it actually becomes cumbersome or reusability beckons. Note that this is no different than regular functions: we break out functions if we see sub-functions, or if the code just gets unmanageably long. But if we carve out for the sake of carving out, we just scatter the code and make the flow and structure harder to see.
+
+With matrix, we can write 25 lines or more of view code that is tantamount to writing a dozen separate view functions. What looks like one view function in Matrix actually creates separately rendered chunks of DOM. The efficiency is there, but the semantics do not get exploded like a parts diagram. Indeed, we commonly make large-scale changes to a GUI app just by moving 5 lines of code here and five there. Linkages are fine, unlike with React and its props being passed around. They aspired to flexibility with "pure" components but ended up making things insanely brittle. The right way was simply to let components reach out as they need to.
+
+"The right way was simply to let components reach out as they need to." This is where the global reach pays off. There is little chance I can break global reach by shuffling view elements; it would take quite an unusual visual rearrangement and indeed prolly entail also a deep functional change that would cause a profound state exchange reworking anyway.
+
+
+
+== The Matrix tl;dr
+
+* efficient, glitch-free reactive engine with deep support for side effects
+* manages all application state--model, view, XHR, system clock, localStorage
+* manages state "in place"--no separate Flux-pattern store
+** all state is managed at the property level
+*** our focus is nicely limited
+*** property derivations have _scoped_ global reach if needed
+* transparent, automatic state dependency management--no publish, subscribe, or action dispatch
+** just read and write app properties
+* no source pre-processing-- a run-time API handles everything
+* dynamic per-instance rules and properties to co-locate specific app functionality right with the view
+* handles async as a matter of reactive course
