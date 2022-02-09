@@ -173,6 +173,8 @@ While a separate store is a plausible first step in getting GUI application stat
 ==== no explicit publish or subscribe
 There is no need to publish or subscribe explicitly. Matrix automatically and transparently detects formulas using other cells to maintain a reactive DAG, and automatically propagates change when input properties are assigned to.
 
+Handlers are co-located with the state they manage, so unlike with a separate store, no effort is required to work out how to surgically update the state managed by a handler.
+
 ==== no special "view" functions
 When it comes to rendering, we just write code that builds a proxy DOM, and observers transparently and efficiently maintain the DOM. There is no VDOM built or diffed to come up with DOM changes to be applied. When a proxy DIV decides on a new `class` for a DIV, an observer uses the DOM API to change that attribute.
 
