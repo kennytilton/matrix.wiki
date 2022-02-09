@@ -110,28 +110,30 @@ ____
 ==== omniscience and omnipotence: global reach
 The astute reader will have noticed that, because a model knows its parent as well as its children, and because a rule has the model lexically available in `me`, rule code can navigate from `me` to any other object to get a value for its computation.
 
-Likewise, an event handler can navigate anywhere in the application to set an input cell.
+Likewise, an event handler can navigate anywhere in the application to set any input cell.
 
 Gasp.
 
 ===== _scoped_ global reach
-In practice, this ^^ is not a problem. Consider that navigation is not a global jump to a global reference. Our global _reach_ is had by navigating outwards from `me`. We can write our own traversal, or use a Matrix utility that has a bunch of options to constrain this search, which defaults to checking:
+In practice, this global reach is not a problem. Consider that navigation is not a https://youtu.be/PoCOwIPi6yg?t=410[Hail Mary] jump to a global reference. The reach is had by navigating outwards from `me`. We can write our own traversal, or use a Matrix utility that has a bunch of options to constrain this search, which defaults to checking:
 
 * `me`;
 * my children, depth first, left-to-right;
 * recursively checking my parent, which skips `me` when checking its children, my siblings; and
 * stopping when it finds the model whose value I want, which model specified by a test I provide.
 
+The consequence for the D/X is that the developer who needs information to code some given functionality simply has to know where to find it, by name, type, or an arbitrary HLL test, always relative to the structure on which they are working.
+
 ==== instance-oriented programming
 Getting a bit into the D/X (developer experience) weeds, at the time we instantiate models, different instances of the same type can be provisioned with different cells for the same property. eg, two DIV proxies can have two different rules for deciding the `class` of the DIV, _and_ an ad hoc _observer_.
 
 ===== going to eleven
-Even better, in JS and CLJS we can provide a new instance with an ad hoc _property_.
+Even better, in JS and CLJS we can provide a new instance with an ad hoc _property_ .
 
 ===== the Grail: object re-use
-The astute reader will notice that the Grail of OO re-use has been found, albeit by cheating: a type is reusable because, while the _expression_ of, say, a DIV class is fixed, its _derivation_ can now vary to suit a given use. ie, types just do not dictate as much as they once did.
+The astute reader will notice that the Grail of OO re-use has been found, albeit by cheating: a type is reusable because, while the _expression_ of, say, a DIV class is fixed, its _derivation_ can now vary to suit a given use. ie, object types simply do not dictate as much as they once did.
 
-Wait till you see how we leverage this to give a DIV an async timer.
+A good example will be seen below when we get to our demo project, and endow a DIV with a system clock driven timer.
 
 ==== omnipresence: _universal_ reactivity
 One difference with Matrix is that _all_ long-lived application state consists of models and cells. View elements, domain objects, XHRs, localStorage, the system clock, and anything else we need reactive all get wrapped in proxy models. Because the reactive paradigm works so well, we want as much as possible to be reactive.
@@ -141,14 +143,14 @@ Reactivity is a contagious paradigm, and Matrix encourages its spread.
 == rxTrak
 
 \[WIP\]
-Our demo project for Matrix will be https://github.com/kennytilton/matrix/tree/main/cljs/rxtrak[rxTrak], the https://todomvc.com/[TodoMVC] converted to be a personal medication tracking application.
+Our demo project for Matrix will be https://github.com/kennytilton/matrix/tree/main/cljs/rxtrak[rxTrak], the https://todomvc.com/[TodoMVC] classic converted to a personal medication tracking application.
 
 We did rxTrak so we could include two async features:
 
 * a timer so we can keep an eye on refill dates; and
 * an XHR look-up of each medication on an https://pubmed.ncbi.nlm.nih.gov/29952714/[NIH adverse events database].
 
-Our https://github.com/kennytilton/matrix/tree/main/cljs/mxxhr[mxXHR] add-on to Matrix is a good example of how to make reactive something that is not reactive, XHRs. This so-calld "wrapping" process is straightforward after one is comfortable with Matrix.
+By the way, our https://github.com/kennytilton/matrix/tree/main/cljs/mxxhr[mxXHR] add-on to Matrix is a good example of how to make reactive something that is not reactive, XHRs. This so-called "wrapping" process is straightforward once one is comfortable with Matrix.
 
 We will be extending this section with code examples RSN.
 
@@ -160,20 +162,23 @@ None of this will make much sense until one has a chance to use Matrix in anger,
 ==== no separate store
 No separate store is required to achieve uni-directional, coherent state flow. More accurately, the application itself is the reactive DAG, Again, Matrix reactively manages state _in place_.
 
-While a separate store is a plausible first step in getting GUI application state under control, we find the maintenance and use obtrusive:
+While a separate store is a plausible first step in getting GUI application state under control, we find the maintenance D/X obtrusive:
 
 * architecting the store;
-* composing the actions/reducers; and
+* composing actions/reducers; and
 * re-connecting the application with the now balkanized state:
 ** view functions must work out how to subscribe to or have delivered the state they need; and
 ** event handlers must work out how to mutate the global store surgically to manifest the change for which their bit of the view is responsible.
+
+==== no explicit publish or subscribe
+There is no need to publish or subscribe explicitly. Matrix automatically and transparently detects formulas using other cells to maintain a reactive DAG, and automatically propagates change when input properties are assigned to.
 
 ==== no special "view" functions
 When it comes to rendering, we just write code that builds a proxy DOM, and observers transparently and efficiently maintain the DOM. There is no VDOM built or diffed to come up with DOM changes to be applied. When a proxy DIV decides on a new `class` for a DIV, an observer uses the DOM API to change that attribute.
 
 Instead of wrestling with view lifecycle methods and artificially arranging for view functions to re-render VDOM, with Matrix we just write our view code and let Matrix web internals work make it happen.
 
-Handlers are co-located with the state they manage, so no translation is needed between view and state.
+
 
 == bibliography
 Here are other Matrix write-ups and on-line working code using the JS version of Matrix, with the better write-ups first:
