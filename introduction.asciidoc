@@ -8,10 +8,10 @@ This document will help the curious decide if they want to try programming Matri
 
 We describe the Matrix reactive engine just enough to motivate the developer experience we find so productive, and share a bit of code from a demo project, https://github.com/kennytilton/matrix/tree/main/cljs/rxtrak[rxTrak].
 
-===== availability
+=== availability
 Matrix began as Common Lisp https://tilton.medium.com/the-cells-manifesto-b21ed10329f0[Cells], and has now been ported to Clojure/ClojureScript and native JavaScript.
 
-===== available GUI integrations
+=== available GUI integrations
 While Matrix offers a solution to complex state management in general, the big win comes when applied to GUI programming, where state management quickly scales to the https://www.youtube.com/watch?v=nYkdrAPrdcw&t=783s[unmanageable].
 
 [quote,Rich Hickey, Clojure/Conj 2017]
@@ -25,7 +25,7 @@ Matrix has been integrated with several front-end frameworks:
 * JavaScript: straight HTML/CSS;
 * ClojureScript HTML/CSS, ReactNative, and React for the web. We eagerly await ClojureDart.
 
-===== history
+=== history
 We stumbled into Cells--re-inventing https://github.com/ury-marshak/kr[prior art]--in the mid 1990s. The https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[origin story] will be a worthy read for those who do not enjoy reading unmotivated magic.
 
 More write-ups and links to live demos can be found in the <<_bibliography,bibliography>>.
@@ -35,7 +35,7 @@ Now let us look at the core Matrix reactive engine, and how it works with the CL
 
 Matrix GUI mechanisms will be familiar to GUI-savvy readers. Matrix just arranges the same things differently.
 
-===== objects and properties, models and cells
+=== objects and properties, models and cells
 A Matrix app consists of a tree, the matrix, of objects whose properties are made reactive with structures we call `cells`. We call the objects `models`, in the sense of "working models" that react to change around them.
 
 ===== proxies, or surrogates
@@ -160,25 +160,24 @@ We will be extending this section with code examples RSN.
 None of this will make much sense until one has a chance to use Matrix in anger, but it may help for us to point out contrasts with today's conventional reactive front-end frameworks, with which we have had a few years experience.
 
 ==== no separate store
-No separate store is required to achieve uni-directional, coherent state flow. More accurately, the application itself is the reactive DAG, Again, Matrix reactively manages state _in place_.
+With Matrix, no separate Flux-pattern store is required to achieve uni-directional, coherent state flow. More accurately, the application itself is the reactive DAG; Matrix reactively manages state _in place_.
 
-While a separate store is a plausible first step in getting GUI application state under control, we find the maintenance D/X obtrusive:
-
+We avoid the burden of:
 * architecting the store;
 * composing actions/reducers; and
-* re-connecting the application with the now balkanized state:
-** view functions must work out how to subscribe to or have delivered the state they need; and
-** event handlers must work out how to mutate the global store surgically to manifest the change for which their bit of the view is responsible.
+* cognitively working out the mapping of application structure to the store schema.
 
 ==== no explicit publish or subscribe
-There is no need to publish or subscribe explicitly. Matrix automatically and transparently detects formulas using other cells to maintain a reactive DAG, and automatically propagates change when input properties are assigned to.
+With Matrix, we do not publish or subscribe explicitly. Matrix automatically and transparently detects when formulas use other cells records dependency links, establiching the DAG, and automatically propagates change through that DAG when application code, usually handlers, write to input cells.
 
-Handlers are co-located with the state they manage, so unlike with a separate store, no effort is required to work out how to surgically update the state managed by a handler.
+Handlers are co-located with the state they manage, so no effort is required to work out how to surgically update the state managed by a handler.
 
 ==== no special "view" functions
-When it comes to rendering, we just write code that builds a proxy DOM, and observers transparently and efficiently maintain the DOM. There is no VDOM built or diffed to come up with DOM changes to be applied. When a proxy DIV decides on a new `class` for a DIV, an observer uses the DOM API to change that attribute.
+When it comes to rendering, we just write code that builds a proxy DOM, and observers transparently and efficiently maintain the actual DOM. There is no VDOM built or diffed to come up with DOM changes to be applied. e.g., When a proxy DIV decides on a new `class` for a DIV, an observer uses the DOM API to change that attribute.
 
-Instead of wrestling with view lifecycle methods and artificially arranging for view functions to re-render VDOM, with Matrix we just write our view code and let Matrix web internals work make it happen.
+Instead of wrestling with view lifecycle methods and artificially arranging for view functions to re-render, with Matrix we just write code to build a view and Matrix internals keep the DOM updated.
+
+Where Matrix wraps React, Matrix uses `setState` to trigger re-rendering only when necessary, and it automatically knows the minimum DOM that needs re-rendering.
 
 
 
