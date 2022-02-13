@@ -35,11 +35,11 @@ Now let us look at the core Matrix reactive engine, and how it works with the CL
 
 Matrix GUI mechanisms will be familiar to GUI-savvy readers. Matrix just arranges the same things differently.
 
-=== objects and properties, models and cells
+=== tree, objects, and properties pass:[<->] matrix, models and cells
 A Matrix app consists of a tree, the matrix, of objects whose properties are made reactive with structures we call `cells`. We call the objects `models`, in the sense of "working models" that react to change around them.
 
-===== proxies, or surrogates
-Matrix models serve as proxies for objects we wish to work reactively, such as DOM elements, localStorage, or XHRs.
+==== proxies, or surrogates
+Matrix models serve as proxies for state we wish to work reactively, such as DOM elements, localStorage, or XHRs.
 
 We want to stay out of the implementation weeds, but to ground things a bit, the model objects are implemented as:
 
@@ -55,49 +55,49 @@ The properties are:
 
 As mentioned, they get their reactive powers from structures called `cells`. As a shorthand, we refer also to such properties as `cells`.
 
-==== cell types
+=== cell types
 Cells can get quite sophisticated in mediating reactive flow, but we just need to know that there are two fundamental kinds of cells:
 
 * `ruled`, or formulaic, cells which have a function that computes the value from other cells. The instance itself is available to the function as `me`, akin to `this` or `self`; and
 * `input` cells, which can be assigned to by conventional imperative code, usually event handlers, be they mouse clicks or XHR responses.
 
-==== first-class side effects
-So now we have a declarative paradigm where changes to one cell trigger a chain reaction of changes to other cells. And we have a problem.
+When the reader is ready, we can talk about ephemeral cells for events, lazy cells, and even synapses, anonymous cells that live within a ruled cell formula.
 
-Suppose a cell controlling the `class` attribute of a DIV proxy changes. How do we tell the browser to change the class attribute of the actual DOM DIV?
+=== first-class side effects
+Great. Now we have a declarative paradigm in which changes to one cell trigger a chain reaction of changes to other cells. And we have a problem. Suppose a cell computing the `class` attribute of a DIV proxy comes up with a new value, or really even its initial value. How do we tell the browser to change the class attribute of the actual DOM DIV element?
 
-===== observers
+==== observers
 So-called _observers_ can be defined for a property, such as the `class` for a DIV, and cover all instances of that type, or they can be defined ad hoc when we create an ad hoc rule for a property.
 
-A note on terminology: many reactive systems refer to derived properties as "observers". This is a bit off.
+[TIP]
+====
+Many reactive systems refer to derived properties as "observers". Perhaps because of https://en.wikipedia.org/wiki/Observer_pattern[the observer pattern].
 
 [quote,Merriam-Webster.com]
 ____
 ob·​serv·​er | \ əb-ˈzər-vər  \
+
 Definition of observer
-: one that observes: such as
-a: a representative sent to observe but not participate officially in an activity (such as a meeting or war)
+: one that observes: such as a representative sent to observe but not participate officially in an activity (such as a meeting or war)
 ____
+Derived properties certainly _do_ participate in the larger data flow. In Matrixese, then we use `observer` for actions we need to kick off _outside_ the Matrix data flow, such as directing the browser to update the DOM.
+====
 
-A derived property is an active node in a state DAG, not a data flow observer.
+=== property-oriented data flow
+We mentioned how _properties_ get their reactive power. We did not mention _models_, for good reason: all data flow is between properties. As just described, a "ruled" property can be defined as a function of other properties. When one of those properties changes, the computed property will be re-computed. Without https://en.wikipedia.org/wiki/Glitch[glitches], if you know your reactive art.
 
-==== property-oriented data flow
-We mentioned how _properties_ get their reactive power. We did not mention _models_.
+Models simply provide the infrastructure to support data flow, and an aggregation of things to be animated by that data flow. More on that next.
 
-All data flow is between properties. As just described, a "ruled" property can be defined as a function of other properties. When one of those properties changes, the computed property will be re-computed. Without https://en.wikipedia.org/wiki/Glitch[glitches], if you know your reactive art.
-
-==== Matrix, the tree and the name
-We said a Matrix app was a tree of models. All models have two properties:
+=== Matrix, the tree and the name
+We said a Matrix app was a tree of models. Each model has two properties:
 
 * `parent`, not a `cell`-mediated property. Not mutable during the life of a model. For life-cycle reasons, must be provided when instantiating a model; required for all but the root of a Matrix tree;  and
 * `kids`, the optional children of a model, and optionally a ruled cell.
 
 Our tree, then, is just inter-connected parents and children.
 
-===== its alive!
-The fact that `kids` is ruled means the matrix tree can change shape dynamically in response to events. The overall model populations grows and shrinks.
-
-The largest matrix application starts out as a single model instance, then grows from that seed as the first `kids` rule gets evaluated and spawns descendants that recursively expand into the initial state of the app, perhaps a full-blown landing page.
+==== its alive!
+The fact that `kids` is ruled means the matrix tree can change shape dynamically in response to events; the model population grows and shrinks. The largest matrix application starts out as a single model instance, then grows from that seed as the first `kids` rule gets evaluated and spawns descendants that recursively expand into the initial state of the app, perhaps a full-blown landing page.
 
 Hence the name "matrix".
 
@@ -107,42 +107,42 @@ ma·​trix | \ ˈmā-triks \:
 something in which something else develops or forms
 ____
 
-==== omniscience and omnipotence: global reach
+=== omniscience and omnipotence: global reach
 The astute reader will have noticed that, because a model knows its parent as well as its children, and because a rule has the model lexically available in `me`, rule code can navigate from `me` to any other object to get a value for its computation.
 
-Likewise, an event handler can navigate anywhere in the application to set any input cell.
+Likewise, an event handler can navigate anywhere in the application to mutate any input cell. Gasp.
 
-Gasp.
-
-===== _scoped_ global reach
-In practice, this global reach is not a problem. Consider that navigation is not a https://youtu.be/PoCOwIPi6yg?t=410[Hail Mary] jump to a global reference. The reach is had by navigating outwards from `me`. We can write our own traversal, or use a Matrix utility that has a bunch of options to constrain this search, which defaults to checking:
+==== _scoped_ global reach
+In twenty-five years of practice, on very hard problems, this global reach presents no problems. Consider that navigation is not a https://youtu.be/PoCOwIPi6yg?t=410[Hail Mary] jump to a global reference. The "reach" navigates outwards from `me`. We can write our own traversal, or use a Matrix utility that has a bunch of options to constrain this search, which defaults to checking:
 
 * `me`;
 * my children, depth first, left-to-right;
 * recursively checking my parent, which skips `me` when checking its children, my siblings; and
-* stopping when it finds the model whose value I want, which model specified by a test I provide.
+* stopping when it finds the model whose value I want, which model is specified by a test I provide.
 
-The consequence for the D/X is that the developer who needs information to code some given functionality simply has to know where to find it, by name, type, or an arbitrary HLL test, always relative to the structure on which they are working.
+The consequence for the D/X is that the developer who needs a value to compute a derived value simply has to know where to find it--by name, type, or arbitrary test--given the inside-out search algorithm.
 
-==== instance-oriented programming
-Getting a bit into the D/X (developer experience) weeds, at the time we instantiate models, different instances of the same type can be provisioned with different cells for the same property. eg, two DIV proxies can have two different rules for deciding the `class` of the DIV, _and_ an ad hoc _observer_.
+=== instance-oriented programming
+At the time we instantiate models, different instances of the same type can be provisioned with different cells for the same property. An example will make that clearer: two DIV proxies can have two different rules for deciding the `class` of the DIV, _and_ ad hoc _observers_.
 
-===== going to eleven
-Even better, in JS and CLJS we can provide a new instance with an ad hoc _property_ .
+Even better, we can provide a new instance with an ad hoc _property_. So our two DIVs can have additional properties to get their job done. We will see an example of this in `rxTrak` where we have a DIV dispatch an XHR to look up adverse events in an NIH database _and_ capture the results in a custom property.
 
-===== the Grail: object re-use
-The astute reader will notice that the Grail of OO re-use has been found, albeit by cheating: a type is reusable because, while the _expression_ of, say, a DIV class is fixed, its _derivation_ can now vary to suit a given use. ie, object types simply do not dictate as much as they once did.
+Say good-bye to boilerplate and exposed wiring.
+
+==== the Grail: object re-use
+The astute reader will notice that the Grail of OO re-use has been found, albeit by cheating: a Matrix type is reusable because, while the _expression_ of a DIV class is still fixed, its _derivation_ now can vary to suit a given use. Object types simply do not dictate as much as they once did or, put another way, are just more configurable.
 
 A good example will be seen below when we get to our demo project, and endow a DIV with a system clock driven timer.
 
-==== omnipresence: _universal_ reactivity
-One difference with Matrix is that _all_ long-lived application state consists of models and cells. View elements, domain objects, XHRs, localStorage, the system clock, and anything else we need reactive all get wrapped in proxy models. Because the reactive paradigm works so well, we want as much as possible to be reactive.
+=== omnipresence: _universal_ reactivity
+One difference with Matrix is that _all_ long-lived application state consists of models and cells. View elements, domain objects, XHRs, localStorage, the system clock, and anything else we want to be reactive can be wrapped in proxy models. And because the reactive paradigm works so well, we want as much as possible to be reactive.
 
 Reactivity is a contagious paradigm, and Matrix encourages its spread.
 
 == rxTrak
 
-\[WIP\]
+pass:[[WIP]]
+
 Our demo project for Matrix will be https://github.com/kennytilton/matrix/tree/main/cljs/rxtrak[rxTrak], the https://todomvc.com/[TodoMVC] classic converted to a personal medication tracking application.
 
 We did rxTrak so we could include two async features:
@@ -154,57 +154,60 @@ By the way, our https://github.com/kennytilton/matrix/tree/main/cljs/mxxhr[mxXHR
 
 We will be extending this section with code examples RSN.
 
-\[To\ be\ continued\]
+pass:[[To be continued]]
 
 == contrasts
-None of this will make much sense until one has a chance to use Matrix in anger, but it may help for us to point out contrasts with today's conventional reactive front-end frameworks, with which we have had a few years experience.
+None of this will make much sense until one has a chance to use Matrix in anger, but it may help to point out contrasts with today's conventional reactive front-end frameworks, with which we have had a few years experience.
 
-==== no separate store
-With Matrix, no separate Flux-pattern store is required to achieve uni-directional, coherent state flow. More accurately, the application itself is the reactive DAG; Matrix reactively manages state _in place_.
+=== "in place" state management. Flux need not apply.
+With Matrix, no separate Flux-pattern store is needed to achieve uni-directional, coherent state flow. The application itself is the reactive DAG, automatically detected at run time.
 
-We avoid the burden of:
+Matrix manages state _in place_.
+
+We avoid the burdens of:
 * architecting the store;
 * composing actions/reducers; and
-* cognitively working out the mapping of application structure to the store schema.
+* cognitively working out the mapping of application structure to store schema.
 
-==== no explicit publish or subscribe
-With Matrix, we do not publish or subscribe explicitly. Matrix automatically and transparently detects when formulas use other cells records dependency links, establiching the DAG, and automatically propagates change through that DAG when application code, usually handlers, write to input cells.
+=== no explicit publish or subscribe
+With Matrix, we do not publish or subscribe explicitly. Matrix automatically and transparently:
+* detects when formulas use other cells;
+* records those usages to form the implicit DAG; and
+* automatically propagates change through that DAG when application code, usually handlers, write to input cells.
 
-Handlers are co-located with the state they manage, so no effort is required to work out how to surgically update the state managed by a handler.
+Handlers do not dispatch actions/events that lead to complex state mutations coded elsewhere, they just change one cell of one model.
 
-==== no special "view" functions
+=== no special "view" functions
 When it comes to rendering, we just write code that builds a proxy DOM, and observers transparently and efficiently maintain the actual DOM. There is no VDOM built or diffed to come up with DOM changes to be applied. e.g., When a proxy DIV decides on a new `class` for a DIV, an observer uses the DOM API to change that attribute.
 
-Instead of wrestling with view lifecycle methods and artificially arranging for view functions to re-render, with Matrix we just write code to build a view and Matrix internals keep the DOM updated.
+Instead of wrestling with view lifecycle methods and artificially arranging for view functions to re-render, with Matrix we just write code to build a view and Matrix internals keep the DOM updated, efficiently and minimally.
 
 Where Matrix wraps React, Matrix uses `setState` to trigger re-rendering only when necessary, and it automatically knows the minimum DOM that needs re-rendering.
-
-
 
 == bibliography
 Here are other Matrix write-ups and on-line working code using the JS version of Matrix, with the better write-ups first:
 
-===== Obligatory https://github.com/kennytilton/mxtodomvc[TodoMVC, in CLJS]
+=== Obligatory https://github.com/kennytilton/mxtodomvc[TodoMVC, in CLJS]
 This is both a high quality write-up _and_ a working TodoMVC implementation.
 
 Scroll down to the end of the read-me to find a link to part II of the write-up, which then leads to part III, a crazy deep dive into the detailed flow of a state change. It reminds us of how many things we need to get right when changes happen--and TodoMVC is rather primitive when it comes to interdependency.
 
-===== The evolution of a CodeSandbox quotations carousel, https://tilton.medium.com/simplejx-aweb-un-framework-e9b59c12dcff[SimpleJX: A Web Un-framework, in JS]
+=== The evolution of a CodeSandbox quotations carousel, https://tilton.medium.com/simplejx-aweb-un-framework-e9b59c12dcff[SimpleJX: A Web Un-framework, in JS]
 
 "Un-Framework"? The name is a callback to "The Un-Cola", which those of you over sixty will recall. The idea is to do great things with reactive programming without introducing a heavy mechanism such as Flux. The quotation carousel of "simplicity" quotations is crazy slick but just uses HTML and the system clock.
 
-===== Matrix, https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[The Origin Story]
+=== Matrix, https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[The Origin Story]
 No joke, this is exactly how I stumbled onto re-inventing Matrix. It happens also to be an ideal intro into how Matrix works, because you can see how we got from "pull" to "push", hence reactive data flow.
 
 If, like me, reading about some magical library drives you nuts until you have some grasp of how it works, this is ten-minute read that will fill in that gap.
 
-===== The https://tilton.medium.com/the-cells-manifesto-b21ed10329f0[Cells Manifesto] classic
+=== The https://tilton.medium.com/the-cells-manifesto-b21ed10329f0[Cells Manifesto] classic
 Surprisingly complete and comprehensive, given that I knocked it off in one sitting in about two hours, when I just meant to do a quick overview. Strongly recommended for the bit on "Data Integrity".
 
-===== CodePen JS https://codepen.io/kennytilton/pen/mXQNYR[Matrix Intro]
+=== CodePen JS https://codepen.io/kennytilton/pen/mXQNYR[Matrix Intro]
 This is an application within an application, if you can beleive that. The CodePen code presents the evolution of maybe half of TodoMVC, which is also a working example. I scare myself sometimes.
 
-===== Working applications
+=== Working applications
 OK, these are not write-ups, they are just showcase apps developed with Matrix:
 
 * A search tool for Hacker News's monthly AskHN question, https://kennytilton.github.io/whoishiring/[Who's Hiring browser]. This is the JS version, using HTML/CSS `mxWeb` as the front-end platform.
