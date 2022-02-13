@@ -19,6 +19,7 @@ ____
 Programs are dominated by information processing, unless they have UIs, in which case there is this giant circle of information processing that makes the logic look like a dot. But I am not going to go there. I do not do that part.
 ____
 
+
 Matrix has been integrated with several front-end frameworks:
 
 * Common Lisp: qooxdoo.js, Tcl/Tk, GTk, and OpenGL;
@@ -26,8 +27,7 @@ Matrix has been integrated with several front-end frameworks:
 * ClojureScript HTML/CSS, ReactNative, and React for the web. We eagerly await ClojureDart.
 
 === history
-We stumbled into Cells--re-inventing https://github.com/ury-marshak/kr[prior art]--in the mid 1990s. The https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[origin story] will be a worthy read for those who do not enjoy reading unmotivated magic.
-
+We stumbled into Cells -- re-inventing https://github.com/ury-marshak/kr[prior art] -- in the mid 1990s. The https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[origin story] will be a worthy read for those who do not enjoy reading unmotivated magic.
 More write-ups and links to live demos can be found in the <<_bibliography,bibliography>>.
 
 == hello, Matrix
@@ -35,8 +35,8 @@ Now let us look at the core Matrix reactive engine, and how it works with the CL
 
 Matrix GUI mechanisms will be familiar to GUI-savvy readers. Matrix just arranges the same things differently.
 
-=== tree, objects, and properties pass:[<->] matrix, models and cells
-A Matrix app consists of a tree, the matrix, of objects whose properties are made reactive with structures we call `cells`. We call the objects `models`, in the sense of "working models" that react to change around them.
+=== tree, objects, and properties pass:[<->] matrix, models, and cells
+A Matrix app consists of a tree of objects whose properties are made reactive by structures we call `cells`. We call the objects `models`, in the sense of "working models" that react to change around them. We call the tree a `matrix`, for reasons explained below.
 
 ==== proxies, or surrogates
 Matrix models serve as proxies for state we wish to work reactively, such as DOM elements, localStorage, or XHRs.
@@ -53,7 +53,7 @@ The properties are:
 * CLOS slots; or
 * JS class members.
 
-As mentioned, they get their reactive powers from structures called `cells`. As a shorthand, we refer also to such properties as `cells`.
+As mentioned, they get their reactive powers from structures called `cells`. As a shorthand, we refer to such properties themselves as `cells`.
 
 === cell types
 Cells can get quite sophisticated in mediating reactive flow, but we just need to know that there are two fundamental kinds of cells:
@@ -61,17 +61,16 @@ Cells can get quite sophisticated in mediating reactive flow, but we just need t
 * `ruled`, or formulaic, cells which have a function that computes the value from other cells. The instance itself is available to the function as `me`, akin to `this` or `self`; and
 * `input` cells, which can be assigned to by conventional imperative code, usually event handlers, be they mouse clicks or XHR responses.
 
-When the reader is ready, we can talk about ephemeral cells for events, lazy cells, and even synapses, anonymous cells that live within a ruled cell formula.
+In a more advanced write-up, we will talk about _ephemeral_ cells for events, lazy cells, and even _synapses_, anonymous cells that live within a ruled cell formula.
 
-=== first-class side effects
+=== observers: first-class side effects
 Great. Now we have a declarative paradigm in which changes to one cell trigger a chain reaction of changes to other cells. And we have a problem. Suppose a cell computing the `class` attribute of a DIV proxy comes up with a new value, or really even its initial value. How do we tell the browser to change the class attribute of the actual DOM DIV element?
 
-==== observers
 So-called _observers_ can be defined for a property, such as the `class` for a DIV, and cover all instances of that type, or they can be defined ad hoc when we create an ad hoc rule for a property.
 
 [TIP]
 ====
-Many reactive systems refer to derived properties as "observers". Perhaps because of https://en.wikipedia.org/wiki/Observer_pattern[the observer pattern].
+Many reactive systems refer to derived properties as "observers". Perhaps because of https://en.wikipedia.org/wiki/Observer_pattern[the observer pattern]. The dictionary disagrees.
 
 [quote,Merriam-Webster.com]
 ____
@@ -81,6 +80,9 @@ Definition of observer
 : one that observes: such as a representative sent to observe but not participate officially in an activity (such as a meeting or war)
 ____
 Derived properties certainly _do_ participate in the larger data flow. In Matrixese, then we use `observer` for actions we need to kick off _outside_ the Matrix data flow, such as directing the browser to update the DOM.
+
+An exception that proves the rule: when coding complex UIs, we commonly want to help the user by automatically kicking off an application change that they might initiate themselves. Matrix lets observers _sudo_ into participant mode to initiate such changes, but they must do so explicitly and their changes are deferred until the current change has been fully processed.
+
 ====
 
 === property-oriented data flow
