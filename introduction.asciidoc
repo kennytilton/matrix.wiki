@@ -109,8 +109,33 @@ ma·​trix | \ ˈmā-triks \:
 something in which something else develops or forms
 ____
 
+== Glitches
+Serious reactive engines must avoid so-called "glitches".
+
+[quote,https://en.wikipedia.org/wiki/Glitch[WikiPedia]]
+
+A glitch is a short-lived fault in a system, such as a transient fault that corrects itself
+
+The problem arises when two paths in the dependency DAG lead from one node to another derived node; with the right combination of intervening dependencies, the derived node can compute twice, once with an out of date value because it is on the second path that will be refreshed.
+
+This is indeed transient, but things can go seriously wrong before the state gets corrected. Not always, though. Matrix itself delivered https://tilton.medium.com/my-biggest-common-lisp-project-8324547b8846[complex enterprise software] while still vulnerable to glitches, but eventually they broke an application and had to be resolved.
+
+=== Data Integrity
+Matrix puts a positive spin on the issue of glitches by offering what we call a "Data Integrity" contract.
+
+When application code assigns to some input cell X, the Cells engine guarantees:
+
+* recomputation exactly once of all and only state affected by the change to X, directly or indirectly through some intermediate datapoint. note that if A depends on B, and B depends on X, when B gets recalculated it may come up with the same value as before. In this case A is not considered to have been affected by the change to X and will not be recomputed.
+* recomputations, when they read other datapoints, must see only values current with the new value of X. Example: if A depends on B and X, and B depends on X, when X changes and A reads B and X to compute a new value, B must return a value recomputed from the new value of X.
+* similarly, client observer callbacks must see only values current with the new value of X;
+a corollary: should a client observer SETF a datapoint Y, all the above must happen with values current with not just X, but also with the value of Y prior to the change to Y; and finally
+* deferred “client” code must see only values current with X and not any values current with some subsequent change to Y queued by an observer
+
+== The D/X
+After program correctness and efficiency, what matters is programmer productivity, a function of the expressive power of our programming mechanisms. Matrix has been designed from the beginning to make it easy for developers to deliver functionality. Here are the key wins.
+
 === omniscience and omnipotence: global reach
-The astute reader will have noticed that, because a model knows its parent as well as its children, and because a rule has the model lexically available in `me`, rule code can navigate from `me` to any other object to get a value for its computation.
+Because a model knows its parent as well as its children, and because a rule has the model lexically available in `me`, rule code can navigate from `me` to any other object to get a value for its computation.
 
 Likewise, an event handler can navigate anywhere in the application to mutate any input cell. Gasp.
 
@@ -124,12 +149,12 @@ In twenty-five years of practice, on very hard problems, this global reach prese
 
 The consequence for the D/X is that the developer who needs a value to compute a derived value simply has to know where to find it--by name, type, or arbitrary test--given the inside-out search algorithm.
 
+NOTE: The alternative to global reach is Flux, which fails the "expressive" test in several ways. More below.
+
 === instance-oriented programming
-At the time we instantiate models, different instances of the same type can be provisioned with different cells for the same property. An example will make that clearer: two DIV proxies can have two different rules for deciding the `class` of the DIV, _and_ ad hoc _observers_.
+At the time we instantiate models, different instances of the same type can be provisioned with different cells for the same property. An example will make that clearer: two DIV proxies can have two different rules for deciding the `class` of the DIV. Obviously handy.
 
 Even better, we can provide a new instance with an ad hoc _property_. So our two DIVs can have additional properties to get their job done. We will see an example of this in `rxTrak` where we have a DIV dispatch an XHR to look up adverse events in an NIH database _and_ capture the results in a custom property.
-
-Say good-bye to boilerplate and exposed wiring.
 
 ==== the Grail: object re-use
 The astute reader will notice that the Grail of OO re-use has been found, albeit by cheating: a Matrix type is reusable because, while the _expression_ of a DIV class is still fixed, its _derivation_ now can vary to suit a given use. Object types simply do not dictate as much as they once did or, put another way, are just more configurable.
@@ -167,12 +192,33 @@ With Matrix, no separate Flux-pattern store is needed to achieve uni-directional
 Matrix manages state _in place_.
 
 We avoid the burdens of:
+
 * architecting the store;
 * composing actions/reducers; and
-* cognitively working out the mapping of application structure to store schema.
+* mapping the application structure to the schema of the external store, now that the latter has been abstracted from the former.
+
+==== A word on the Flux pattern separate store
+Flux got invented because Facebook engineers could not figure out https://www.youtube.com/watch?v=nYkdrAPrdcw&t=783s[how to maintain a chat counter]. Their plausible solution was to Balkanize GUI application state out into an explicitly designed in-app database, with a schema abstracted from the shape of the GUI application.
+
+Plausible, but exactly wrong.
+
+[quote, Albert Einstein, ascribed]
+Make everything as simple as possible, but not simpler.
+
+Consider this. The developer is working on a GUI application. These are notoriously hard because of the many interdependencies of the presentation. GUI applications tend to have multiple ways for a user to accomplish the same thing. These apps also need to reflect any given state change in multiple ways. The very content presented by a dynamic GUI application must change over time.
+
+The intimate blending of state with GUI components is a feature, not a bug.
+
+Isolating state once owned by GUI components, _and_ concocting a new "ideal" schema independent of the GUI application, just makes it harder to do what developers still have to do: make the GUI application work consistently as a whole. With a separate store, a developer working on a UI component now must work out how to get the state they need from that store. When they want a component event handler to alter the state seen by other UI components, they have to work out what abstract action/event will leave the store with the state where the other components will find it. They may even have to architect new store schema and new reducers when extending functionality.
+
+In understandable frustration with their chat counter, Facebook engineers made state management simpler than was possible.
+
+
+
 
 === no explicit publish or subscribe
 With Matrix, we do not publish or subscribe explicitly. Matrix automatically and transparently:
+
 * detects when formulas use other cells;
 * records those usages to form the implicit DAG; and
 * automatically propagates change through that DAG when application code, usually handlers, write to input cells.
@@ -189,14 +235,13 @@ Where Matrix wraps React, Matrix uses `setState` to trigger re-rendering only wh
 == bibliography
 Here are other Matrix write-ups and on-line working code using the JS version of Matrix, with the better write-ups first:
 
-=== Obligatory https://github.com/kennytilton/mxtodomvc[TodoMVC, in CLJS]
+=== Obligatory https://github.com/kennytilton/mxtodomvc[TodoMVC], in CLJS
 This is both a high quality write-up _and_ a working TodoMVC implementation.
 
 Scroll down to the end of the read-me to find a link to part II of the write-up, which then leads to part III, a crazy deep dive into the detailed flow of a state change. It reminds us of how many things we need to get right when changes happen--and TodoMVC is rather primitive when it comes to interdependency.
 
-=== The evolution of a CodeSandbox quotations carousel, https://tilton.medium.com/simplejx-aweb-un-framework-e9b59c12dcff[SimpleJX: A Web Un-framework, in JS]
-
-"Un-Framework"? The name is a callback to "The Un-Cola", which those of you over sixty will recall. The idea is to do great things with reactive programming without introducing a heavy mechanism such as Flux. The quotation carousel of "simplicity" quotations is crazy slick but just uses HTML and the system clock.
+=== The evolution of a quotations carousel, https://tilton.medium.com/simplejx-aweb-un-framework-e9b59c12dcff[SimpleJX] in JS
+This includes the live carousel grace a embedded CodeSandbox. The idea is to do great things with reactive programming without introducing a heavy mechanism such as Flux. The quotation carousel of "simplicity" quotations is crazy slick but uses just HTML.
 
 === Matrix, https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[The Origin Story]
 No joke, this is exactly how I stumbled onto re-inventing Matrix. It happens also to be an ideal intro into how Matrix works, because you can see how we got from "pull" to "push", hence reactive data flow.
