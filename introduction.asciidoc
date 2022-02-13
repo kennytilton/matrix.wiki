@@ -38,9 +38,11 @@ Matrix GUI mechanisms will be familiar to GUI-savvy readers. Matrix just arrange
 === tree, objects, and properties pass:[<->] matrix, models, and cells
 A Matrix app consists of a tree of objects whose properties are made reactive by structures we call `cells`. We call the objects `models`, in the sense of "working models" that react to change around them. We call the tree a `matrix`, for reasons explained below.
 
-==== proxies, or surrogates
-Matrix models serve as proxies for state we wish to work reactively, such as DOM elements, localStorage, or XHRs.
+Matrix models serve as proxies for any application state we wish to work reactively, such as DOM elements, `localStorage`, or XHRs.
 
+._In Depth:_ Implementations in different host languages
+[%collapsible]
+====
 We want to stay out of the implementation weeds, but to ground things a bit, the model objects are implemented as:
 
 * maps in CLJ/S, with a type property that is a subtype of `:tiltontec.cell.base/model`;
@@ -54,6 +56,7 @@ The properties are:
 * JS class members.
 
 As mentioned, they get their reactive powers from structures called `cells`. As a shorthand, we refer to such properties themselves as `cells`.
+====
 
 === cell types
 Cells can get quite sophisticated in mediating reactive flow, but we just need to know that there are two fundamental kinds of cells:
@@ -120,7 +123,9 @@ The problem arises when two paths in the dependency DAG lead from one node to an
 
 This is indeed transient, but things can go seriously wrong before the state gets corrected. Not always, though. Matrix itself delivered https://tilton.medium.com/my-biggest-common-lisp-project-8324547b8846[complex enterprise software] while still vulnerable to glitches, but eventually they broke an application and had to be resolved.
 
-=== Data Integrity
+._In depth:_ The Matrix Data Integrity contract
+[%collapsible]
+====
 Matrix puts a positive spin on the issue of glitches by offering what we call a "Data Integrity" contract.
 
 When application code assigns to some input cell X, the Cells engine guarantees:
@@ -130,6 +135,7 @@ When application code assigns to some input cell X, the Cells engine guarantees:
 * similarly, client observer callbacks must see only values current with the new value of X;
 a corollary: should a client observer SETF a datapoint Y, all the above must happen with values current with not just X, but also with the value of Y prior to the change to Y; and finally
 * deferred “client” code must see only values current with X and not any values current with some subsequent change to Y queued by an observer
+====
 
 == The D/X
 After program correctness and efficiency, what matters is programmer productivity, a function of the expressive power of our programming mechanisms. Matrix has been designed from the beginning to make it easy for developers to deliver functionality. Here are the key wins.
@@ -197,8 +203,16 @@ We avoid the burdens of:
 * composing actions/reducers; and
 * mapping the application structure to the schema of the external store, now that the latter has been abstracted from the former.
 
-==== A word on the Flux pattern separate store
-Flux got invented because Facebook engineers could not figure out https://www.youtube.com/watch?v=nYkdrAPrdcw&t=783s[how to maintain a chat counter]. Their plausible solution was to Balkanize GUI application state out into an explicitly designed in-app database, with a schema abstracted from the shape of the GUI application.
+._In depth:_ A deeper look at the problem with Flux
+[hunh%collapsible]
+====
+Flux got invented because Facebook engineers could not figure out https://www.youtube.com/watch?v=nYkdrAPrdcw&t=783s[how to maintain a chat counter]. Their very plausible solution was to:
+
+* Balkanize GUI application state out into an explicitly designed in-app database, the "store", with a schema abstracted from the noisy shape of the GUI application;
+* create an API, if you will, of allowed mutating "actions" or "events" to modify the store;
+* then let the noisy GUI structure work out how to live with the store, both:
+** discerning how to subscribe to specific elements in the store; and
+** work out how to use the mutating API to express user gestures.
 
 Plausible, but exactly wrong.
 
@@ -211,10 +225,8 @@ The intimate blending of state with GUI components is a feature, not a bug.
 
 Isolating state once owned by GUI components, _and_ concocting a new "ideal" schema independent of the GUI application, just makes it harder to do what developers still have to do: make the GUI application work consistently as a whole. With a separate store, a developer working on a UI component now must work out how to get the state they need from that store. When they want a component event handler to alter the state seen by other UI components, they have to work out what abstract action/event will leave the store with the state where the other components will find it. They may even have to architect new store schema and new reducers when extending functionality.
 
-In understandable frustration with their chat counter, Facebook engineers made state management simpler than was possible.
-
-
-
+Understandably frustrated by their chat counter, Facebook engineers made state management simpler than was possible, and Redux was our punishment.
+====
 
 === no explicit publish or subscribe
 With Matrix, we do not publish or subscribe explicitly. Matrix automatically and transparently:
