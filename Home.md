@@ -1,0 +1,1 @@
+Ooops, I deleted the wiki home page.
