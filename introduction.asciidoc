@@ -11,20 +11,20 @@ We describe the Matrix reactive engine just enough to motivate the developer exp
 === availability
 Matrix began as Common Lisp https://tilton.medium.com/the-cells-manifesto-b21ed10329f0[Cells], and has now been ported to Clojure/ClojureScript and native JavaScript.
 
-=== available GUI integrations
 While Matrix offers a solution to complex state management in general, the big win comes when applied to GUI programming, where state management quickly scales to the https://www.youtube.com/watch?v=nYkdrAPrdcw&t=783s[unmanageable].
 
 [quote,Rich Hickey, Clojure/Conj 2017]
 ____
-Programs are dominated by information processing, unless they have UIs, in which case there is this giant circle of information processing that makes the logic look like a dot. But I am not going to go there. I do not do that part.
+Programs are dominated by information processing, unless they have UIs, in which case there is this giant circle of information processing that makes the logic look like a dot. But I am not going to go there. I do not do that part. +
 ____
-
+=== available GUI integrations
 
 Matrix has been integrated with several front-end frameworks:
 
 * Common Lisp: qooxdoo.js, Tcl/Tk, GTk, and OpenGL;
 * JavaScript: straight HTML/CSS;
-* ClojureScript HTML/CSS, ReactNative, and React for the web. We eagerly await ClojureDart.
+* ClojureScript HTML/CSS, ReactNative, and React for the web; and
+* ee eagerly await ClojureDart.
 
 === history
 We stumbled into Cells -- re-inventing https://github.com/ury-marshak/kr[prior art] -- in the mid 1990s. The https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[origin story] will be a worthy read for those who do not enjoy reading unmotivated magic.
