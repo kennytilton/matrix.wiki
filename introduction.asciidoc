@@ -35,7 +35,7 @@ Now let us look at the core Matrix reactive engine, and how it works with the CL
 
 Matrix GUI mechanisms will be familiar to GUI-savvy readers. Matrix just arranges the same things differently.
 
-=== tree, objects, and properties pass:[<->] matrix, models, and cells
+=== tree, objects, and properties pass:[<<->>] matrix, models, and cells
 A Matrix app consists of a tree of objects whose properties are made reactive by structures we call `cells`. We call the objects `models`, in the sense of "working models" that react to change around them. We call the tree a `matrix`, for reasons explained below.
 
 Matrix models serve as proxies for any application state we wish to work reactively, such as DOM elements, `localStorage`, or XHRs.
