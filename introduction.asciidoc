@@ -24,7 +24,7 @@ Matrix has been integrated with several front-end frameworks:
 * Common Lisp: qooxdoo.js, Tcl/Tk, GTk, and OpenGL;
 * JavaScript: straight HTML/CSS;
 * ClojureScript HTML/CSS, ReactNative, and React for the web; and
-* ee eagerly await ClojureDart.
+* we eagerly await ClojureDart.
 
 === history
 We stumbled into Cells -- re-inventing https://github.com/ury-marshak/kr[prior art] -- in the mid 1990s. The https://tilton.medium.com/the-making-of-cells-5ab873d1e6c7[origin story] will be a worthy read for those who do not enjoy reading unmotivated magic.
