@@ -76,9 +76,9 @@ Cells can get quite sophisticated in mediating reactive flow, but we just need t
 In a more advanced write-up, we will talk about _ephemeral_ cells for events, lazy cells, and even _synapses_, anonymous cells that live within a ruled cell formula.
 
 === observers: first-class side effects
-Great. Now we have a declarative paradigm in which changes to one cell trigger a chain reaction of changes to other cells. And we have a problem. Suppose a cell computing the `class` attribute of a DIV proxy comes up with a new value, or really even its initial value. How do we tell the browser to change the class attribute of the actual DOM DIV element?
+Great. Now we have a declarative paradigm in which changes to one cell trigger a chain reaction of changes to other cells. And we have a problem. Suppose in our example above, the `hidden` formula of the SECTION proxy comes up with a new value. How do we tell the browser to change the `hidden` attribute of the actual SECTION element? 
 
-So-called _observers_ can be defined for a property, such as the `class` for a DIV, and cover all instances of that type, or they can be defined ad hoc when we create an ad hoc rule for a property.
+So-called _observers_ can be defined for a property, such as the `hidden` attribute for a DIV, and cover all instances of that type, or they can be defined ad hoc when we create an ad hoc rule for a property.
 
 [TIP]
 ====
