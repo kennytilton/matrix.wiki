@@ -38,7 +38,16 @@ Matrix GUI mechanisms will be familiar to GUI-savvy readers. Matrix just arrange
 === tree, objects, and properties pass:[<<->>] matrix, models, and cells
 A Matrix app consists of a tree of objects whose properties are made reactive by structures we call `cells`. We call the objects `models`, in the sense of "working models" that react to change around them. We call the tree a `matrix`, for reasons explained below.
 
-Matrix models serve as proxies for any application state we wish to work reactively, such as DOM elements, `localStorage`, or XHRs.
+Here is a simple example from the TodoMVC classic, where the spec says not to show the "beef" of the to-dos list until at least on to-do has been entered:
+```
+(section {:class  "main"
+          :hidden (cF (mget (mx-todos me) :empty?))}
+   ...etc...
+```
+Without subscribing or publishing, the `hidden` HTML attribute will track whether the `mx-todos` of the app are empty. 
+
+
+In general, Matrix models serve as proxies for any application state we wish to work reactively, such as DOM elements, `localStorage`, or XHRs.
 
 ._In Depth:_ Implementations in different host languages
 [%collapsible]
