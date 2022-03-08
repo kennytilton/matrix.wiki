@@ -1,1 +1,1 @@
-I wonder what the footer looks like.
+For more information, DM the author @kennytilton on the #clojurians Slack, or visit the #matrix channel there.
