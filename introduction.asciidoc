@@ -39,6 +39,7 @@ Matrix GUI mechanisms will be familiar to GUI-savvy readers. Matrix just arrange
 A Matrix app consists of a tree of objects whose properties are made reactive by structures we call `cells`. We call the objects `models`, in the sense of "working models" that react to change around them. We call the tree a `matrix`, for reasons explained below.
 
 Developers use the Matrix API to generate Cells for any property they wish to be "reactive", meaning they can:
+
 * be computed from other properties, and kept up to date automatically;
 * used by other properties for _their_ computation;
 * propagated as needed outside the emergent computed dataflow, such as when a fresh value for an HTML attribute is propagated to the actual DOM;
@@ -46,6 +47,7 @@ Developers use the Matrix API to generate Cells for any property they wish to be
 * some combination of the above.
 
 As soon as Cells are generated:
+
 * Matrix instance initialization "hides" them behind a getter/setter API; and
 * manages state change automatically.
 
