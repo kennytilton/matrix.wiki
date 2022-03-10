@@ -152,6 +152,7 @@ ob·​serv·​er | \ əb-ˈzər-vər  \
 Definition of observer
 : one that observes: such as a representative sent to observe but not participate officially in an activity (such as a meeting or war)
 ____
+
 Derived properties certainly _do_ participate in the larger data flow. In Matrixese, then we use `observer` for actions we need to kick off _outside_ the Matrix data flow, such as directing the browser to update the DOM.
 
 An exception that proves the rule: when coding complex UIs, we commonly want to help the user by automatically kicking off an application change that they might initiate themselves. Matrix lets observers _sudo_ into participant mode to initiate such changes, but they must do so explicitly and their changes are deferred until the current change has been fully processed.
