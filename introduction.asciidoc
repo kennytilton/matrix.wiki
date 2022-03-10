@@ -38,14 +38,75 @@ Matrix GUI mechanisms will be familiar to GUI-savvy readers. Matrix just arrange
 === tree, objects, and properties pass:[<<->>] matrix, models, and cells
 A Matrix app consists of a tree of objects whose properties are made reactive by structures we call `cells`. We call the objects `models`, in the sense of "working models" that react to change around them. We call the tree a `matrix`, for reasons explained below.
 
-Here is a simple example from the TodoMVC classic, where the spec says not to show the "beef" of the to-dos list until at least on to-do has been entered:
+Developers use the Matrix API to generate Cells for any property they wish to be "reactive", meaning they can:
+* be computed from other properties, and kept up to date automatically;
+* used by other properties for _their_ computation;
+* propagated as needed outside the emergent computed dataflow, such as when a fresh value for an HTML attribute is propagated to the actual DOM;
+* accept values from outside the Matrix universe, such as user mouse clicks or XHR responses; or
+* some combination of the above.
+
+As soon as Cells are generated:
+* Matrix instance initialization "hides" them behind a getter/setter API; and
+* manages state change automatically.
+
+Here is a snippet example from the TodoMVC classic, where the spec says not to show the "beef" of the to-dos list until at least on to-do has been entered:
 ```
 (section {:class  "main"
           :hidden (cF (mget (mx-todos me) :empty?))}
    ...etc...
 ```
-Without subscribing or publishing, the `hidden` HTML attribute will track whether the `mx-todos` of the app are empty. 
+Without subscribing or publishing, the `hidden` HTML attribute will track whether the `mx-todos` of the app are empty. There are more examples in this heavily-annotated excerpt showing the implementation of the footer from the TodoMVC classic:
 
+```
+(defn dashboard-footer []
+  (footer {:class  "footer"
+           :hidden (cF
+                     ;; we navigate to the app-global 'rxs' list,
+                     ;; then read its :empty? property, transparently establishing a dependency.
+                     (mget (mx-rxs me) :empty?))}
+
+    (span {:class   "todo-count"
+           :content (cF
+                      ;; 'mx-rx-items' likewise reads from app-global 'rxs' list,
+                      ;; then reads the actual :items property. The moral: Matrix "sees"
+                      ;; dependencies formed inside the call stack.
+                      (pp/cl-format nil "<strong>~a</strong>  item~:P remaining"
+                        ;; 'rx-completed' shows how we can hide `(mget rx :completed)`,
+                        ;; again because dependencies are "seen" inside function calls.
+                        ;; So here we end up with one dependency on the list itself, and
+                        ;; dependencies on the :completed property of each Rx.
+                        (count (remove rx-completed (mx-rx-items me)))))})
+
+    (ul {:class "filters"}
+      (for [[label route] [["All", "#/"]
+                           ["Active", "#/active"]
+                           ["Completed", "#/completed"]]]
+        (li {} (a {:href     route
+                   :selector label
+                   :class    (cF
+                               ;; Note that an individual HTML attribute can have 
+                               ;; its own formula. This kind of detailed semantic
+                               ;; relationship is lost with view functions having
+                               ;; piles of subscriptions to a Flux-pattern store.
+                               ;;
+                               ;; 'mx-route' tracks another property of the app
+                               ;; as a whole, the selected :route
+                               (when (= (:selector @me) (mx-route me))
+                                   "selected"))}
+                 label))))
+
+    (button {:class   "clear-completed"
+             :hidden  (cF
+                        ;; another DOM attribute formula. This fine granularity means
+                        ;; minimal workload to propagate a state change fully, as 
+                        ;; well as making app behavior trivial to follow.
+                        (empty? (mget (mx-rxs me) :items-completed)))
+             :onclick #(doseq [td (filter rx-completed (mx-rx-items))]
+                         ;; this loop sets the :deleted property of all completed items.
+                         ;; rx-delete! is just a function created to hide the generic setter 'mset!'
+                         (rx-delete! td))}
+      "Clear completed")))
+```
 
 In general, Matrix models serve as proxies for any application state we wish to work reactively, such as DOM elements, `localStorage`, or XHRs.
 
