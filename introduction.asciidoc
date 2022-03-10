@@ -55,58 +55,7 @@ Here is a snippet example from the TodoMVC classic, where the spec says not to s
           :hidden (cF (mget (mx-todos me) :empty?))}
    ...etc...
 ```
-Without subscribing or publishing, the `hidden` HTML attribute will track whether the `mx-todos` of the app are empty. There are more examples in this heavily-annotated excerpt showing the implementation of the footer from the TodoMVC classic:
-
-```
-(defn dashboard-footer []
-  (footer {:class  "footer"
-           :hidden (cF
-                     ;; we navigate to the app-global 'rxs' list,
-                     ;; then read its :empty? property, transparently establishing a dependency.
-                     (mget (mx-rxs me) :empty?))}
-
-    (span {:class   "todo-count"
-           :content (cF
-                      ;; 'mx-rx-items' likewise reads from app-global 'rxs' list,
-                      ;; then reads the actual :items property. The moral: Matrix "sees"
-                      ;; dependencies formed inside the call stack.
-                      (pp/cl-format nil "<strong>~a</strong>  item~:P remaining"
-                        ;; 'rx-completed' shows how we can hide `(mget rx :completed)`,
-                        ;; again because dependencies are "seen" inside function calls.
-                        ;; So here we end up with one dependency on the list itself, and
-                        ;; dependencies on the :completed property of each Rx.
-                        (count (remove rx-completed (mx-rx-items me)))))})
-
-    (ul {:class "filters"}
-      (for [[label route] [["All", "#/"]
-                           ["Active", "#/active"]
-                           ["Completed", "#/completed"]]]
-        (li {} (a {:href     route
-                   :selector label
-                   :class    (cF
-                               ;; Note that an individual HTML attribute can have 
-                               ;; its own formula. This kind of detailed semantic
-                               ;; relationship is lost with view functions having
-                               ;; piles of subscriptions to a Flux-pattern store.
-                               ;;
-                               ;; 'mx-route' tracks another property of the app
-                               ;; as a whole, the selected :route
-                               (when (= (:selector @me) (mx-route me))
-                                   "selected"))}
-                 label))))
-
-    (button {:class   "clear-completed"
-             :hidden  (cF
-                        ;; another DOM attribute formula. This fine granularity means
-                        ;; minimal workload to propagate a state change fully, as 
-                        ;; well as making app behavior trivial to follow.
-                        (empty? (mget (mx-rxs me) :items-completed)))
-             :onclick #(doseq [td (filter rx-completed (mx-rx-items))]
-                         ;; this loop sets the :deleted property of all completed items.
-                         ;; rx-delete! is just a function created to hide the generic setter 'mset!'
-                         (rx-delete! td))}
-      "Clear completed")))
-```
+Without subscribing or publishing, the `hidden` HTML attribute will track whether the `mx-todos` of the app are empty. 
 
 In general, Matrix models serve as proxies for any application state we wish to work reactively, such as DOM elements, `localStorage`, or XHRs.
 
@@ -159,6 +108,61 @@ An exception that proves the rule: when coding complex UIs, we commonly want to 
 
 ====
 
+=== extended example
+Here is a heavily-annotated example that may help ground this abstract description of how Matrix apps work. It shows the implementation of the footer from the TodoMVC classic:
+
+```
+(defn dashboard-footer []
+  (footer {:class  "footer"
+           :hidden (cF
+                     ;; we navigate to the app-global 'rxs' list,
+                     ;; then read its :empty? property, transparently establishing a dependency.
+                     (mget (mx-rxs me) :empty?))}
+
+    (span {:class   "todo-count"
+           :content (cF
+                      ;; 'mx-rx-items' likewise reads from app-global 'rxs' list,
+                      ;; then reads the actual :items property. The moral: Matrix "sees"
+                      ;; dependencies formed inside the call stack.
+                      (pp/cl-format nil "<strong>~a</strong>  item~:P remaining"
+                        ;; 'rx-completed' shows how we can hide `(mget rx :completed)`,
+                        ;; again because dependencies are "seen" inside function calls.
+                        ;; So here we end up with one dependency on the list itself, and
+                        ;; dependencies on the :completed property of each Rx.
+                        (count (remove rx-completed (mx-rx-items me)))))})
+
+    (ul {:class "filters"}
+      (for [[label route] [["All", "#/"]
+                           ["Active", "#/active"]
+                           ["Completed", "#/completed"]]]
+        (li {} (a {:href     route
+                   :selector label
+                   :class    (cF
+                               ;; Note that an individual HTML attribute can have 
+                               ;; its own formula. This kind of detailed semantic
+                               ;; relationship is lost with view functions having
+                               ;; piles of subscriptions to a Flux-pattern store.
+                               ;;
+                               ;; 'mx-route' tracks another property of the app
+                               ;; as a whole, the selected :route
+                               (when (= (:selector @me) (mx-route me))
+                                   "selected"))}
+                 label))))
+
+    (button {:class   "clear-completed"
+             :hidden  (cF
+                        ;; another DOM attribute formula. This fine granularity means
+                        ;; minimal workload to propagate a state change fully, as 
+                        ;; well as making app behavior trivial to follow.
+                        (empty? (mget (mx-rxs me) :items-completed)))
+             :onclick #(doseq [td (filter rx-completed (mx-rx-items))]
+                         ;; this loop sets the :deleted property of all completed items.
+                         ;; rx-delete! is just a function created to hide the generic setter 'mset!'
+                         (rx-delete! td))}
+      "Clear completed")))
+```
+
+
 === property-oriented data flow
 We mentioned how _properties_ get their reactive power. We did not mention _models_, for good reason: all data flow is between properties. As just described, a "ruled" property can be defined as a function of other properties. When one of those properties changes, the computed property will be re-computed. Without https://en.wikipedia.org/wiki/Glitch[glitches], if you know your reactive art.
 
@@ -210,6 +214,13 @@ a corollary: should a client observer SETF a datapoint Y, all the above must hap
 
 == The D/X
 After program correctness and efficiency, what matters is programmer productivity, a function of the expressive power of our programming mechanisms. Matrix has been designed from the beginning to make it easy for developers to deliver functionality. Here are the key wins.
+
+=== co-location
+_co-location_ seems to be the silly jargon for not scattering relevant program logic to the four winds in some misguided worship of the false god of "separation of concerns". [Discuss](https://news.ycombinator.com/item?id=30166318)
+
+With Matrix, when working on X, we have everything related to X in front of us. With HTML, we can even have the CSS write in front of us, _and_ with individual style properties with their own formulas. Of course the _class_ attribute is supported, but both CLJS and JS have more expressive power.
+
+Aside from CSS, the developer need not wrestle with Flux to create responsive U/X, they just need to know what they want the U/X to be given specific other information they know the app holds. The uni-directional Grail of Flux external stores is detected by Matrix internals. And now all the semantics of any given component are right in front of us as we work on that part of the U/X.
 
 === omniscience and omnipotence: global reach
 Because a model knows its parent as well as its children, and because a rule has the model lexically available in `me`, rule code can navigate from `me` to any other object to get a value for its computation.
