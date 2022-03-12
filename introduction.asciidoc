@@ -220,9 +220,9 @@ After program correctness and efficiency, what matters is programmer productivit
 === co-location
 _co-location_ seems to be the silly jargon for not scattering relevant program logic to the four winds in some misguided worship of the false god of "separation of concerns". [Discuss](https://news.ycombinator.com/item?id=30166318)
 
-With Matrix, when working on X, we have everything related to X in front of us. With HTML, we can even have the CSS write in front of us, _and_ with individual style properties with their own formulas. Of course the _class_ attribute is supported, but both CLJS and JS have more expressive power.
+With Matrix, when working on X, we have everything related to X in front of us. With HTML, we can even have the CSS right in front of us, _and_ with individual style properties with their own formulas. Of course the _class_ attribute is supported, but both CLJS and JS have more expressive power.
 
-Aside from CSS, the developer need not wrestle with Flux to create responsive U/X, they just need to know what they want the U/X to be given specific other information they know the app holds. The uni-directional Grail of Flux external stores is detected by Matrix internals. And now all the semantics of any given component are right in front of us as we work on that part of the U/X.
+Aside from CSS, the developer need not wrestle with Flux to create responsive U/X, they just need to know that they want the U/X to be given specific other state they know the app holds. The uni-directional Grail of Flux external stores is automagically detected by Matrix internals. And now all the semantics of any given component are right in front of us as we work on that part of the U/X.
 
 === omniscience and omnipotence: global reach
 Because a model knows its parent as well as its children, and because a rule has the model lexically available in `me`, rule code can navigate from `me` to any other object to get a value for its computation.
