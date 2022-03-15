@@ -80,7 +80,7 @@ As mentioned, they get their reactive powers from structures called `cells`. As 
 ====
 
 === cell types
-Cells can get quite sophisticated in mediating reactive flow, but we just need to know that there are two fundamental kinds of cells:
+Cells can get quite sophisticated in mediating reactive flow, but for our introductory purposes we just need to know that there are two fundamental kinds of cells:
 
 * `ruled`, or formulaic, cells which have a function that computes the value from other cells. The instance itself is available to the function as `me`, akin to `this` or `self`; and
 * `input` cells, which can be assigned to by conventional imperative code, usually event handlers, be they mouse clicks or XHR responses.
