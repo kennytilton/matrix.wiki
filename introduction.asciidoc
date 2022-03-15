@@ -51,7 +51,7 @@ As soon as Cells are generated:
 * Matrix instance initialization "hides" them behind a getter/setter API; and
 * manages state change automatically.
 
-Here is a snippet example from the TodoMVC classic, where the spec says not to show the "beef" of the to-dos list until at least on to-do has been entered:
+Here is a snippet example from the TodoMVC classic, where the spec says not to show the "beef" of the to-dos list until at least one to-do has been entered:
 ```
 (section {:class  "main"
           :hidden (cF (mget (mx-todos me) :empty?))}
