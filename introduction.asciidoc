@@ -218,11 +218,11 @@ a corollary: should a client observer SETF a datapoint Y, all the above must hap
 After program correctness and efficiency, what matters is programmer productivity, a function of the expressive power of our programming mechanisms. Matrix has been designed from the beginning to make it easy for developers to deliver functionality. Here are the key wins.
 
 === co-location
-_co-location_ seems to be the silly jargon for not scattering relevant program logic to the four winds in some misguided worship of the false god of "separation of concerns". [Discuss](https://news.ycombinator.com/item?id=30166318)
+_co-location_ seems to be the silly jargon for not scattering relevant program logic to the four winds in worship of the false god of "separation of concerns". [Discuss](https://news.ycombinator.com/item?id=30166318)
 
 With Matrix, when working on X, we have everything related to X in front of us. With HTML, we can even have the CSS right in front of us, _and_ with individual style properties with their own formulas. Of course the _class_ attribute is supported, but both CLJS and JS have more expressive power.
 
-Aside from CSS, the developer need not wrestle with Flux to create responsive U/X, they just need to know that they want the U/X to be given specific other state they know the app holds. The uni-directional Grail of Flux external stores is automagically detected by Matrix internals. And now all the semantics of any given component are right in front of us as we work on that part of the U/X.
+Aside from CSS, the developer need not wrestle with Flux to create responsive U/X, they just need to know how the U/X they are coding should track specific other app state and code up the derivation. The uni-directional Grail of Flux external stores is automagically detected by Matrix internals. And now all the semantics of any given component will be right in front of us as we work on that part of the U/X.
 
 === omniscience and omnipotence: global reach
 Because a model knows its parent as well as its children, and because a rule has the model lexically available in `me`, rule code can navigate from `me` to any other object to get a value for its computation.
@@ -230,7 +230,7 @@ Because a model knows its parent as well as its children, and because a rule has
 Likewise, an event handler can navigate anywhere in the application to mutate any input cell. Gasp.
 
 ==== _scoped_ global reach
-In twenty-five years of practice, on very hard problems, this global reach presents no problems. Consider that navigation is not a https://youtu.be/PoCOwIPi6yg?t=410[Hail Mary] jump to a global reference. The "reach" navigates outwards from `me`. We can write our own traversal, or use a Matrix utility that has a bunch of options to constrain this search, which defaults to checking:
+In twenty-five years of practice, on very hard problems, this global reach has presented no problems. Consider that navigation is not a https://youtu.be/PoCOwIPi6yg?t=410[Hail Mary] jump to a global reference. The "reach" navigates outwards from `me`. We can write our own traversal, or use a Matrix utility that has a bunch of options to constrain this search, which defaults to checking:
 
 * `me`;
 * my children, depth first, left-to-right;
@@ -303,13 +303,14 @@ Plausible, but exactly wrong.
 [quote, Albert Einstein, ascribed]
 Make everything as simple as possible, but not simpler.
 
+===== simpler considered harmful
 Consider this. The developer is working on a GUI application. These are notoriously hard because of the many interdependencies of the presentation. GUI applications tend to have multiple ways for a user to accomplish the same thing. These apps also need to reflect any given state change in multiple ways. The very content presented by a dynamic GUI application must change over time.
 
 The intimate blending of state with GUI components is a feature, not a bug.
 
 Isolating state once owned by GUI components, _and_ concocting a new "ideal" schema independent of the GUI application, just makes it harder to do what developers still have to do: make the GUI application work consistently as a whole. With a separate store, a developer working on a UI component now must work out how to get the state they need from that store. When they want a component event handler to alter the state seen by other UI components, they have to work out what abstract action/event will leave the store with the state where the other components will find it. They may even have to architect new store schema and new reducers when extending functionality.
 
-Understandably frustrated by their chat counter, Facebook engineers made state management simpler than was possible, and Redux was our punishment.
+Understandably frustrated by their chat counter, Facebook engineers made state management simpler than was possible, and Redux was the  necessarily bloated outcome.
 ====
 
 === no explicit publish or subscribe
