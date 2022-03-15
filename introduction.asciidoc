@@ -271,6 +271,8 @@ By the way, our https://github.com/kennytilton/matrix/tree/main/cljs/mxxhr[mxXHR
 
 We will be extending this section with code examples RSN.
 
+In the meantime, here is https://tilton.medium.com/simplejx-aweb-un-framework-e9b59c12dcff[another write-up] involving the JS version, with live, working CodePen examples you can play with yourself.
+
 pass:[[To be continued]]
 
 == contrasts
