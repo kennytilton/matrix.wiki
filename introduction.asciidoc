@@ -305,7 +305,9 @@ Plausible, but exactly wrong.
 [quote, Albert Einstein, ascribed]
 Make everything as simple as possible, but not simpler.
 
+
 ===== simpler considered harmful
+
 Consider this. The developer is working on a GUI application. These are notoriously hard because of the many interdependencies of the presentation. GUI applications tend to have multiple ways for a user to accomplish the same thing. These apps also need to reflect any given state change in multiple ways. The very content presented by a dynamic GUI application must change over time.
 
 The intimate blending of state with GUI components is a feature, not a bug.
@@ -313,6 +315,8 @@ The intimate blending of state with GUI components is a feature, not a bug.
 Isolating state once owned by GUI components, _and_ concocting a new "ideal" schema independent of the GUI application, just makes it harder to do what developers still have to do: make the GUI application work consistently as a whole. With a separate store, a developer working on a UI component now must work out how to get the state they need from that store. When they want a component event handler to alter the state seen by other UI components, they have to work out what abstract action/event will leave the store with the state where the other components will find it. They may even have to architect new store schema and new reducers when extending functionality.
 
 Understandably frustrated by their chat counter, Facebook engineers made state management simpler than was possible, and Redux was the  necessarily bloated outcome.
+=====
+
 ====
 
 === no explicit publish or subscribe
