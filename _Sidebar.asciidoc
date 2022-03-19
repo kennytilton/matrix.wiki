@@ -1,7 +1,8 @@
 === https://github.com/kennytilton/matrix/wiki/introduction[Introduction]
 
 * API
-  * [making models](https://github.com/kennytilton/mxweb-trainer/wiki/It's-Just-HTML-CSS)
+  * [making models](https://github.com/kennytilton/matrix/wiki/make)
+
 // = https://github.com/kennytilton/matrix/wiki/The-Matrix-FAQ[FAQ]
 
 ////
