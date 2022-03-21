@@ -4,7 +4,7 @@
 
 * When we get to derived properties of models, we will want a formula for a property P' of model M' to have whatever information it needs to compute a value for property P';
 * the good news is that the various Cell-generating macros expand with an anaphoric variable `me`, akin to `this` or `self` in JS and Smalltalk. In our abstract example above, `me` would be bound to M'; and
-* below we talk about how to navigate the matrix tree _from_ M' to any other M*.
+* below we talk about how to navigate the matrix tree _from_ M' _to_ any other M*.
 
 ### navigation resources
 
