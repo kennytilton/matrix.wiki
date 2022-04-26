@@ -9,7 +9,7 @@ This document will help the curious decide if they want to try programming Matri
 We describe the Matrix reactive engine just enough to motivate the developer experience we find so productive, and share a bit of code from a demo project, https://github.com/kennytilton/matrix/tree/main/cljs/rxtrak[rxTrak].
 
 === availability
-Matrix began as Common Lisp https://tilton.medium.com/the-cells-manifesto-b21ed10329f0[Cells], and has now been ported to Clojure/ClojureScript and native JavaScript.
+Matrix began as Common Lisp https://tilton.medium.com/the-cells-manifesto-b21ed10329f0[Cells], and has now been ported to Clojure/ClojureScript, native JavaScript, and ClojureDart. 
 
 While Matrix offers a solution to complex state management in general, the big win comes when applied to GUI programming, where state management quickly scales to the https://www.youtube.com/watch?v=nYkdrAPrdcw&t=783s[unmanageable].
 
