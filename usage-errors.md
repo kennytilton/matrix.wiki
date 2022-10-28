@@ -2,7 +2,7 @@
 
 > Many developers prefer diving into a new technology to the alternative, viz., wading through documentation and even examples. _[Raises hand. ed.]_ This section is for us. So dive in, hit an exception, and follow the exception text suggestion to learn more here.
 
-Matrix internals can detect some common developer mistakes, generally simple oversights while developing. When it does so, an exception is thrown offering a lot of information about the Matrix elements involved. Here we expand on that information with a deeper discussion of the underlying issues.
+Matrix internals can detect some common developer mistakes, most often simple oversights. When this happens, an exception is thrown which offers a lot of information about the Matrix elements involved. Here we expand on that information with a deeper discussion of the underlying issues.
 
 ### MXAPI_ILLEGAL_MUTATE_NOSUCHSLOT 
 In brief: no slot of the given name exists in the given instance.
@@ -16,7 +16,10 @@ MXAPI_ILLEGAL_MUTATE_NOSUCHSLOT> mswap!/mset!/md-reset! was attempted to non-exi
 #### Discussion
 This probably arises just from a developer typo in the slot name, but possibly a case of a slot offered in prototype fashion to some instance, but not this one. Or perhaps the developer thinks the Matrix prototype model allows assignment to new properties after the call to `make`; that is not the case. 
 
-### MXAPI_ILLEGAL_MUTATE_NONCELL No cell has been associated with that slot of this instance
+### MXAPI_ILLEGAL_MUTATE_NONCELL
+In brief: no cell has been associated with that slot of this instance
+
+How the exception text is generated:
 ```
 MXAPI_ILLEGAL_MUTATE_NONCELL> invalid mswap!/mset!/md-reset! to the property '" slot "', which is not mediated by any cell.
 ...> if such post-make mutation is in fact required, wrap the initial argument to model.core/make in 'cI'. eg: (make... :answer (cI 42)).
@@ -27,7 +30,10 @@ MXAPI_ILLEGAL_MUTATE_NONCELL> invalid mswap!/mset!/md-reset! to the property '" 
 ...> FYI: instance meta is " (meta me)
 ```
 
-### MXAPI_ILLEGAL_MUTATE_NONINPUT_CELL The cell associated with this property of this instance not declared as `input?` 
+### MXAPI_ILLEGAL_MUTATE_NONINPUT_CELL
+In brief: the cell associated with this property of this instance not declared with a truthy value for the cell property `input?`.
+
+How the exception text is generated:
 ```
 MXAPI_ILLEGAL_MUTATE_NONINPUT_CELL> invalid mswap!/mset!/md-reset! to the property '" (c-slot-name c) "', which is not mediated by an input cell.
 ..> if such post-make mutation is in fact required, wrap the initial argument to model.core/make in 'cI', 'cFn' or 'cF+n'. eg: (make... :answer (cFn <computation>)).
@@ -39,3 +45,9 @@ MXAPI_ILLEGAL_MUTATE_NONINPUT_CELL> invalid mswap!/mset!/md-reset! to the proper
 ..> FYI: instance meta is " (meta me)
 ```
 
+### Discussion
+If we want to mutate a property of a Matrix instance after it has been created, we must say so when creating the instance. We say that by wrapping an initial value in a `cell` whose property `input?` is a truthy value. 
+
+Two convenient API macros for this are `cI` and `cFn`, the latter being a cell that starts as formulaic just long enough to compute a value from other cells, after which it behaves exactly as an input cell.
+
+This error arises if we specify a rule when coding the `make` of some instance, eg, `(make :ok-button :enabled? (cF (no-errors? me)))` and then try to toggle that value imperatively. Then we just have to make up our minds as to whether the imperative case can be expressed functionally and included in the rule.
