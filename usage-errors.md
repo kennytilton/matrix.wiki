@@ -52,7 +52,7 @@ MXAPI_ILLEGAL_MUTATE_NONINPUT_CELL> invalid mswap!/mset!/md-reset! to the proper
 ..> FYI: instance meta is " (meta me)
 ```
 
-### Discussion
+#### Discussion
 If we want to mutate a property of a Matrix instance after it has been created, we must say so when creating the instance. We say that by wrapping an initial value in a `cell` whose property `input?` is a truthy value. 
 
 Two convenient API macros for this are `cI` and `cFn`, the latter being a cell that starts as formulaic just long enough to compute a value from other cells, after which it behaves exactly as an input cell.
@@ -62,3 +62,25 @@ This error arises if we specify a rule when coding the `make` of some instance, 
 (make :ok-button :enabled? false)
 ```
 ...then somehow imperatively decide when to execute `(mset! okbutton :enabled? true)`, and when to set it false.
+
+### MXAPI_COMPUTE_CYCLE_DETECTED
+In brief: while computing cell C', Matrix internals see that C' is in the middle of computing. i.e., some dependency of C' requires C' directly or indirectly.
+
+How the exception text is generated:
+```
+MXAPI_COMPUTE_CYCLE_DETECTED> cyclic dependency detected while computing slot 'slot ' of model '" (c-md-name c)
+...> formula for " slot ":
+   (c-code$ c)
+...> full cell:
+   @c
+...> dependency stack, latest first:
+   (str/join "\n" (mapv (fn [cd]
+                    (str "....> md-name:" (c-md-name cd) " slot: "(c-slot-name cd)
+                                "\n....>    code:" (c-code$ cd)))
+                         *call-stack*)))
+```
+
+#### Discussion:
+A dependency chain that cycles back to itself is rare in our experience. When it does occur, the problem is usually some over-broad dependency on too much information. A more specific dependency cures the problem.
+
+A specific case of the above is when the computation of a component's children requires a property that in turn can be had only from one of the children. The solution here is much the same: avoid using the value to compute the children. That is rather vague, but when it arises we see that the children could indeed have been decided from less information.
