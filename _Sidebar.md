@@ -1,5 +1,6 @@
 * [Introduction](https://github.com/kennytilton/matrix/wiki/introduction)
 * API
+  * [errors](https://github.com/kennytilton/matrix/wiki/usage-errors)
   * [making models](https://github.com/kennytilton/matrix/wiki/make)
   * [making cells](https://github.com/kennytilton/matrix/wiki/cells)
   * [accessing other models from formulas](https://github.com/kennytilton/matrix/wiki/finding-other-models-from-formulas:-omniscience)
