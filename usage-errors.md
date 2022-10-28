@@ -30,6 +30,13 @@ MXAPI_ILLEGAL_MUTATE_NONCELL> invalid mswap!/mset!/md-reset! to the property '" 
 ...> FYI: instance meta is " (meta me)
 ```
 
+####   Discussion
+The named slot exists, but the call to `make` did not wrap the slot initial value in a cell. eg, `(make :widget :answer 42)`. Such values cannot be changed later, for reasons to be discussed next, and this exception is thrown when that happens.
+
+Reasons: In some dense dependency graphs, Matrix can make a nice performance optimization when it knows some property will never change in value, by eliminating dependency tracking of that property. The API opts to make immutable values the default, partly because they are so much more common, and as a side benefit so the few properties an application intends to be mutable stand out.
+
+Aside: the non-obvious win here is that Matrix applications are authored in a mostly declarative/functional fashion, making semantics clearer and code more reliable, since the Matrix engine is taking care of even complex state change.
+
 ### MXAPI_ILLEGAL_MUTATE_NONINPUT_CELL
 In brief: the cell associated with this property of this instance not declared with a truthy value for the cell property `input?`.
 
