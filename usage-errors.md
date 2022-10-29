@@ -84,3 +84,34 @@ MXAPI_COMPUTE_CYCLE_DETECTED> cyclic dependency detected while computing slot 's
 A dependency chain that cycles back to itself is rare in our experience. When it does occur, the problem is usually some over-broad dependency on too much information. A more specific dependency cures the problem.
 
 A specific case of the above is when the computation of a component's children requires a property that in turn can be had only from one of the children. The solution here is much the same: avoid using the value to compute the children. That is rather vague, but when it arises we see that the children could indeed have been decided from less information.
+
+### MXAPI_UNDEFERRED_CHANGE
+In brief: if observers want to mutate the Matrix in an observer/watch, they have to wrap the mutation in `with-integrity`.
+
+How the exception text is generated:
+```
+MXAPI_UNDEFERRED_CHANGE> undeferred mswap!/mset!/md-reset! to the property '" slot "' by an observer detected.
+...> such mutations must be wrapped by WITH-INTEGRITY, must conveniently with macro WITH-CC.
+...> look for MXAPI_UNDEFERRED_CHANGE in the Errors documentation for  more details.
+...> FYI: intended new value is [" new-value "]; current value is [" (get @me slot :no-such-slot) "].
+...> FYI: instance is of type " (type-cljc me)
+...> FYI: full instance is " @me
+...> FYI: instance meta is " (meta me)
+```
+
+#### Discussion
+We first recall that Matrix terminology uses the word "observer" for code that needs to know about a change, but which operates outside the Matrix dataflow. A simple example is when a rule decides the border of a widget should be red because it is in error. When this happens, an observer must execute code to update the DOM.
+
+That said, we find that frequently an app can be more usable if, on occasion, it automatically arranges for some change the user would likely have to execute themselves. An example would be changing the page focus to a field that is in error, rather than merely highlighting it with a red border. We simply save the user a bit of effort. The code we want to execute might look like this:
+```
+(defobserver error? [...]
+   (mset! (focus page) error-widget))
+```
+The problem with the above code is that it runs _while the `error?` field is still being updated!_ The problem with _that_ is that it breaks the entire Matrix data integrity contract, which relies on one change at a time being propagated fully before the next is made.
+
+The solution is simple. Wrap any such mutation in the macro `with-integrity`, most conveniently with the macro `with-cc`:
+```
+(defobserver error? [...]
+   (with-cc :autofocus-error
+     (mset! (focus page) error-widget)))
+```
