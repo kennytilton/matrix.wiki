@@ -57,11 +57,11 @@ If we want to mutate a property of a Matrix instance after it has been created, 
 
 Two convenient API macros for this are `cI` and `cFn`, the latter being a cell that starts as formulaic just long enough to compute a value from other cells, after which it behaves exactly as an input cell.
 
-This error arises if we specify a rule when coding the `make` of some instance, eg, `(make :ok-button :enabled? (cF (no-errors? me)))` and then try to toggle that value imperatively. Then we just have to make up our minds as to whether the imperative case can be expressed functionally and included in the rule. If not:
+This error arises if we specify a rule when coding the `make` of some instance, eg, `(make :ok-button :enabled? (cF (no-errors? me)))` and then try to toggle that value imperatively. If this happens, we just have to decide if the imperative case can be expressed functionally in the rule. If not, declare it as an input cell:
 ```
-(make :ok-button :enabled? false)
+(make :ok-button :enabled? (cI false))
 ```
-...then somehow imperatively decide when to execute `(mset! okbutton :enabled? true)`, and when to set it false.
+...then imperatively decide when to execute `(mset! okbutton :enabled? true)`, and when to set it false.
 
 ### MXAPI_COMPUTE_CYCLE_DETECTED
 In brief: while computing cell C', Matrix internals see that C' is in the middle of computing. i.e., some dependency of C' requires C' directly or indirectly.
