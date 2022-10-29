@@ -2,7 +2,7 @@
 
 > Many developers prefer diving into a new technology to the alternative, viz., wading through documentation and even examples. _[Raises hand. ed.]_ This section is for us. So dive in, hit an exception, and follow the exception text suggestion to learn more here.
 
-Matrix internals can detect some common developer mistakes, most often simple oversights. When this happens, an exception is thrown which offers a lot of information about the Matrix elements involved. Here we expand on that information with a deeper discussion of the underlying issues.
+Matrix internals will trap several kinds of developer mistakes in using the API. When this happens, an exception is thrown which offers a lot of information about the Matrix elements involved. Here we expand on that information with a deeper discussion of the underlying issues.
 
 ### MXAPI_ILLEGAL_MUTATE_NOSUCHSLOT 
 In brief: no slot of the given name exists in the given instance.
