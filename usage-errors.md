@@ -100,18 +100,27 @@ MXAPI_UNDEFERRED_CHANGE> undeferred mswap!/mset!/md-reset! to the property '" sl
 ```
 
 #### Discussion
-We first recall that Matrix terminology uses the word "observer" for code that needs to know about a change, but which operates outside the Matrix dataflow. A simple example is when a rule decides the border of a widget should be red because it is in error. When this happens, an observer must execute code to update the DOM.
+We first recall that Matrix terminology uses the word "observer" for code that needs to know about a change, but which operates outside the Matrix dataflow. 
 
-That said, we find that frequently an app can be more usable if, on occasion, it automatically arranges for some change the user would likely have to execute themselves. An example would be changing the page focus to a field that is in error, rather than merely highlighting it with a red border. We simply save the user a bit of effort. The code we want to execute might look like this:
+A simple example is when a rule decides the border of a widget should be red because it is in error. When this happens, an observer must execute code to update the DOM. There is no problem here because DOM manipulation per se is just a DOM API call -- no Matrix flow is involved. We might want all such updates grouped in a frame, but that is just a DOM issue to which we are accustomed.
+
+Other observer functionality is different; sometimes we _do_ want an observer to be able to mess with Matrix flow. Perhaps an app can be more usable if, on occasion, it automatically triggers some change the user would likely have to execute themselves with the keyboard. A common example would be changing the page focus to a field that is in error, rather than merely highlighting it with a red border. Or when focusing on a field, we might automatically "select all" the contents so the user can just type in a new value. 
+
+ie, We simply save the user a bit of effort. The code we want to execute might look like this in the first use case of auto-navigation to a field in error:
 ```
 (defobserver error? [...]
    (mset! (focus page) error-widget))
 ```
-The problem with the above code is that it runs _while the `error?` field is still being updated!_ The problem with _that_ is that it breaks the entire Matrix data integrity contract, which relies on one change at a time being propagated fully before the next is made.
+The problem with the above code is that:
+* the page focus is probably a Matrix-powered property; and
+* the runs _while the `error?` field is still being updated!_ 
 
-The solution is simple. Wrap any such mutation in the macro `with-integrity`, most conveniently with the macro `with-cc`:
+The problem with _that_ is that it breaks the entire Matrix data integrity contract, which relies on one change at a time being propagated fully before the next is made. Observers run as soon as a property changes, perhaps in a cascade of change following a single Matrix `mset!` mutation. So how do we effect a helpful change from within an observer?
+
+The solution is simple. The Matrix API was extended early on to support this common requirement. Wrap any such mutation in the macro `with-integrity`, most conveniently with the macro `with-cc`:
 ```
 (defobserver error? [...]
    (with-cc :autofocus-error
      (mset! (focus page) error-widget)))
 ```
+This error arises only as a developer oversight.
