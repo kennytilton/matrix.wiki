@@ -1,6 +1,6 @@
 # Usage errors
 
-> Many developers prefer diving into a new technology to the alternative, viz., wading through documentation and even examples. _[Raises hand. ed.]_ This section is for us. So dive in, hit an exception, and follow the exception text suggestion to learn more here.
+> Many developers prefer just diving headlong into a new technology to wading first through documentation, guided only by examples. _[Raises hand. ed.]_ This section is for us. So dive in, hit an exception, and then learn more here.
 
 Matrix internals will trap several kinds of developer mistakes in using the API. When this happens, an exception is thrown which offers a lot of information about the Matrix elements involved. Here we expand on that information with a deeper discussion of the underlying issues.
 
