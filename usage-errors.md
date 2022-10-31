@@ -20,17 +20,23 @@ So when sorting out a problem, when puzzled, we must make sure we are looking at
 
 And now the errors.
 
-### MXAPI_ILLEGAL_MUTATE_NOSUCHSLOT 
+### MXAPI_ILLEGAL_GET_NOSUCHSLOT / MXAPI_ILLEGAL_MUTATE_NOSUCHSLOT
 In brief: no slot of the given name exists in the given instance.
 
 How the exception text is generated:
 ```
+MXAPI_ILLEGAL_GET_NOSUCHSLOT> mget was attempted on non-existent slot \"" slot "\".
+...> FYI: known slots are" (keys @me))
+```
+...or:
+```
 MXAPI_ILLEGAL_MUTATE_NOSUCHSLOT> mswap!/mset!/md-reset! was attempted to non-existent slot \"" slot "\".
 ...> FYI: known slots are" (keys @me))
 ```
-
 #### Discussion
 This probably arises just from a developer typo in the slot name, but possibly a case of a slot offered in prototype fashion to some instance, but not this one. Or perhaps the developer thinks the Matrix prototype model allows assignment to new properties after the call to `make`; that is not the case. 
+
+Deeper discussion: Clojure itself famously does not mind if we seek the binding of an unknown map keyword, but Matrix objects are long-lived ones that rely on object identity, hence support mutation but with strict controls, but with most properties defined as functions of other Matrix properties. ie, The identity properties may change, but they will not gain or lose properties during their lifetimes, so these "no such slot" errors become possible and helpful. We _could_ let them slide, to no good end, and then they lose their functional nature.
 
 ### MXAPI_ILLEGAL_MUTATE_NONCELL
 In brief: no cell has been associated with that slot of this instance
