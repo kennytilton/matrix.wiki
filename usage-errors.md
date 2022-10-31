@@ -1,10 +1,10 @@
 # Usage errors
 
-> Many developers prefer just diving headlong into a new technology to wading first through documentation, guided only by examples. _[Raises hand. ed.]_ This section is for us. So dive in, hit an exception, and then learn more here.
-
 Matrix internals will trap several kinds of developer mistakes in using the API. When this happens, an exception is thrown which offers a lot of information about the Matrix elements involved. Here we expand on that information with a deeper discussion of the underlying issues.
 
-But first a note about all these explications. Each will include something like "a property of _this_ instance", emphasis added. Why the emphasis? Just because newcomers to Matrix may not have fully grasped that the same property of different instances can have different formulas, or no formula at all, and can be constants or so-called input variables. ie, each of these might appear in te same code:
+> Many developers prefer just diving headlong into a new technology to wading first through documentation, guided only by examples. _[Raises hand. ed.]_ This section is for us. So dive in, hit an exception, and then learn more here.
+
+First, a note about all these explications. Each will include something like "a property of _this_ instance", emphasis added. Why the emphasis? Only because newcomers to Matrix may not have fully grasped that the _same_ property of _different_ instances can have different formulas, or no formula at all, and can be constants or so-called input variables. ie, each of these might appear in the same code:
 ```
 (make :widget :enabled? true)
 ```
@@ -16,7 +16,11 @@ But first a note about all these explications. Each will include something like 
 ```
 (make widget :enabled? (cF (nil? (mget me :errors))) 
 ```
-So when sorting out a problem, when puzzled, we must make sure we are looking at the right property of the right instance.
+...or
+```
+(make widget :enabled? (cF (some-other-test me))
+```
+So when sorting out a problem, when an error does not make sense, we must make sure we are looking at the right property of the right instance.
 
 And now the errors.
 
@@ -30,16 +34,16 @@ MXAPI_ILLEGAL_GET_NOSUCHSLOT> mget was attempted on non-existent slot \"" slot "
 ```
 ...or:
 ```
-MXAPI_ILLEGAL_MUTATE_NOSUCHSLOT> mswap!/mset!/md-reset! was attempted to non-existent slot \"" slot "\".
+MXAPI_ILLEGAL_MUTATE_NOSUCHSLOT> mswap!/mset!/md-reset! was attempted of non-existent slot \"" slot "\".
 ...> FYI: known slots are" (keys @me))
 ```
 #### Discussion
-This probably arises just from a developer typo in the slot name, but possibly a case of a slot offered in prototype fashion to some instance, but not this one. Or perhaps the developer thinks the Matrix prototype model allows assignment to new properties after the call to `make`; that is not the case. 
+This probably arises just from a developer typo in the slot name, but possibly is a case of a slot offered in prototype fashion to some instance, but not this one. Or perhaps the developer thinks the Matrix prototype model allows assignment to new properties after the call to `make`; that is not the case. 
 
-Deeper discussion: Clojure itself famously does not mind if we seek the binding of an unknown map keyword, but Matrix objects are long-lived ones that rely on object identity, hence support mutation but with strict controls, but with most properties defined as functions of other Matrix properties. ie, The identity properties may change, but they will not gain or lose properties during their lifetimes, so these "no such slot" errors become possible and helpful. We _could_ let them slide, to no good end, and then they lose their functional nature.
+Deeper discussion: Clojure itself famously does not mind if we seek the binding of keyword not contained by a map, but Matrix objects are long-lived ones that rely on object identity, hence support mutation but with strict controls, and with most properties defined as functions of other Matrix properties. ie, An instance's properties may be _mutated_, but instances will not gain or lose properties during their lifetimes. Because of all that, these "no such slot" errors become possible and helpful. We _could_ let them slide, to no good end, but then Matrix instances lose their functional nature.
 
 ### MXAPI_ILLEGAL_MUTATE_NONCELL
-In brief: no cell has been associated with that slot of this instance
+In brief: no cell has been associated with that slot of this instance.
 
 How the exception text is generated:
 ```
@@ -53,14 +57,14 @@ MXAPI_ILLEGAL_MUTATE_NONCELL> invalid mswap!/mset!/md-reset! to the property '" 
 ```
 
 ####   Discussion
-The named slot exists, but the call to `make` did not wrap the slot initial value in a cell. eg, `(make :widget :answer 42)`. Such values cannot be changed later, for reasons to be discussed next, and this exception is thrown when that happens.
+The named slot exists, but the call to `make` did not wrap the slot's initial value in a cell. eg, we coded sth like `(make :widget :answer 42)`. Such values cannot be changed later, for reasons to be discussed next, and this exception is thrown when that happens.
 
-Reasons: In some dense dependency graphs, Matrix can make a nice performance optimization when it knows some property will never change in value, by eliminating dependency tracking of that property. The API opts to make immutable values the default, partly because they are so much more common, and as a side benefit so the few properties an application intends to be mutable stand out.
+Reasons: In some dense dependency graphs, Matrix can make a nice performance optimization when it knows some property will never change in value, by eliminating dependency tracking of that property. The API opts to make immutable values the default, partly because they are so much more common and so, as an incidental benefit, so the few mutable properties of an application stand out.
 
-Aside: the non-obvious win here is that Matrix applications are authored in a mostly declarative/functional fashion, making semantics clearer and code more reliable, since the Matrix engine is taking care of even complex state change.
+Aside: the non-obvious win here is that Matrix applications are authored in a mostly declarative/functional fashion.
 
 ### MXAPI_ILLEGAL_MUTATE_NONINPUT_CELL
-In brief: the cell associated with this property of this instance not declared with a truthy value for the cell property `input?`.
+In brief: the cell associated with this property of this instance was not declared with a truthy value for the cell property `input?`.
 
 How the exception text is generated:
 ```
@@ -79,7 +83,7 @@ If we want to mutate a property of a Matrix instance after it has been created, 
 
 Two convenient API macros for this are `cI` and `cFn`, the latter being a cell that starts as formulaic just long enough to compute a value from other cells, after which it behaves exactly as an input cell.
 
-This error arises if we specify a rule when coding the `make` of some instance, eg, `(make :ok-button :enabled? (cF (no-errors? me)))` and then try to toggle that value imperatively. If this happens, we just have to decide if the imperative case can be expressed functionally in the rule. If not, declare it as an input cell:
+This error arises if we specify a rule when coding the `make` of some instance, eg, `(make :ok-button :enabled? (cF (no-errors? me)))` and we then try to toggle that value imperatively. If this happens, we just have to decide if the imperative case can be expressed functionally in the rule. If not, declare it as an input cell:
 ```
 (make :ok-button :enabled? (cI false))
 ```
@@ -124,7 +128,7 @@ MXAPI_UNDEFERRED_CHANGE> undeferred mswap!/mset!/md-reset! to the property '" sl
 #### Discussion
 We first recall that Matrix terminology uses the word "observer" for code that needs to know about a change, but which operates outside the Matrix dataflow. 
 
-A simple example is when a rule decides the border of a widget should be red because it is in error. When this happens, an observer must execute code to update the DOM. There is no problem here because DOM manipulation per se is just a DOM API call -- no Matrix flow is involved. We might want all such updates grouped in a frame, but that is just a DOM issue to which we are accustomed.
+A simple example is when a rule decides the border of a widget should be red because it is in error. When this happens, an observer must execute code to update the DOM, because the widget with the "border" property is just a proxy for the DOM elementThere is no problem here because DOM manipulation per se is just a DOM API call -- no Matrix flow is involved. We might want all such updates grouped in a frame, but that is just a DOM issue to which we are accustomed.
 
 Other observer functionality is different; sometimes we _do_ want an observer to be able to mess with Matrix flow. Perhaps an app can be more usable if, on occasion, it automatically triggers some change the user would likely have to execute themselves with the keyboard. A common example would be changing the page focus to a field that is in error, rather than merely highlighting it with a red border. Or when focusing on a field, we might automatically "select all" the contents so the user can just type in a new value. 
 
@@ -135,14 +139,14 @@ ie, We simply save the user a bit of effort. The code we want to execute might l
 ```
 The problem with the above code is that:
 * the page focus is probably a Matrix-powered property; and
-* the runs _while the `error?` field is still being updated!_ 
+* the observer runs _while the `error?` field is still being updated!_ 
 
-The problem with _that_ is that it breaks the entire Matrix data integrity contract, which relies on one change at a time being propagated fully before the next is made. Observers run as soon as a property changes, perhaps in a cascade of change following a single Matrix `mset!` mutation. So how do we effect a helpful change from within an observer?
+The problem with _that_ is that it breaks the entire Matrix data integrity contract, which relies on every change being propagated fully before the next is made. Observers run as soon as a property changes, perhaps in a cascade of change following a single Matrix `mset!` mutation. So how do we effect a helpful change from within an observer?
 
-The solution is simple. The Matrix API was extended early on to support this common requirement. Wrap any such mutation in the macro `with-integrity`, most conveniently with the macro `with-cc`:
+Simple: the Matrix API was extended early on to support this common requirement. Wrap any such mutation in the macro `with-integrity`, most conveniently with the macro `with-cc`:
 ```
 (defobserver error? [...]
    (with-cc :autofocus-error
      (mset! (focus page) error-widget)))
 ```
-This error arises only as a developer oversight.
+This error arises only as a developer oversight, failing to wrap mutations in observers in with-integrity`.
