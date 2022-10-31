@@ -4,6 +4,22 @@
 
 Matrix internals will trap several kinds of developer mistakes in using the API. When this happens, an exception is thrown which offers a lot of information about the Matrix elements involved. Here we expand on that information with a deeper discussion of the underlying issues.
 
+But first a note about all these explications. Each will include something like "a property of _this_ instance", emphasis added. Why the emphasis? Just because newcomers to Matrix may not have fully grasped that the same property of different instances can have different formulas, or no formula at all, and can be constants or so-called input variables. ie, each of these might appear in te same code:
+```
+(make :widget :enabled? true)
+```
+...or:
+```
+(make :widget :enabled? (cI false))
+```
+...or
+```
+(make widget :enabled? (cF (nil? (mget me :errors))) 
+```
+So when sorting out a problem, when puzzled, we must make sure we are looking at the right property of the right instance.
+
+And now the errors.
+
 ### MXAPI_ILLEGAL_MUTATE_NOSUCHSLOT 
 In brief: no slot of the given name exists in the given instance.
 
