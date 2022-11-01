@@ -4,7 +4,11 @@ Matrix internals will trap several kinds of developer mistakes in using the API.
 
 > Many developers prefer just diving headlong into a new technology to wading first through documentation, guided only by examples. _[Raises hand. ed.]_ This section is for us. So dive in, hit an exception, and then learn more here.
 
-First, a note about all these explications. Each will include something like "a property of _this_ instance", emphasis added. Why the emphasis? Only because newcomers to Matrix may not have fully grasped that the _same_ property of _different_ instances can have different formulas, or no formula at all, and can be constants or so-called input variables. ie, each of these might appear in the same code:
+First, a note about all these explications. Each will include something like "a property of _this_ instance", emphasis added. Why the emphasis? Only because newcomers to Matrix may not have fully grasped that the _same_ property of _different_ instances can have different formulas, or no formula at all, and can be constants or so-called input variables. 
+
+> Aside: this flexibility is how Matrix makes OO work: in Matrix, OO simply does not say as much, so we do not end up fighting OO. A _Matrix_ property such as `enabled?` still has a a clear _expression_ (can the user use the widget?), but its _derivation_ can be tailored to different instances.
+
+ie, each of these might appear in the same code:
 ```
 (make :widget :enabled? true)
 ```
@@ -59,9 +63,9 @@ MXAPI_ILLEGAL_MUTATE_NONCELL> invalid mswap!/mset!/md-reset! to the property '" 
 ####   Discussion
 The named slot exists, but the call to `make` did not wrap the slot's initial value in a cell. eg, we coded sth like `(make :widget :answer 42)`. Such values cannot be changed later, for reasons to be discussed next, and this exception is thrown when that happens.
 
-Reasons: In some dense dependency graphs, Matrix can make a nice performance optimization when it knows some property will never change in value, by eliminating dependency tracking of that property. The API opts to make immutable values the default, partly because they are so much more common and so, as an incidental benefit, so the few mutable properties of an application stand out.
+Reasons: In some dense dependency graphs, Matrix can make a nice performance optimization when it knows some property will never change in value, by eliminating dependency tracking of that property. Think `const` or `defconstant` in many languages. The Matrix API opts to make immutable values the default, partly because they are so much more common and partly so the few mutable properties of an application stand out.
 
-Aside: the non-obvious win here is that Matrix applications are authored in a mostly declarative/functional fashion.
+> Aside: the non-obvious win here is that Matrix applications are authored in a mostly declarative/functional fashion.
 
 ### MXAPI_ILLEGAL_MUTATE_NONINPUT_CELL
 In brief: the cell associated with this property of this instance was not declared with a truthy value for the cell property `input?`.
@@ -81,13 +85,13 @@ MXAPI_ILLEGAL_MUTATE_NONINPUT_CELL> invalid mswap!/mset!/md-reset! to the proper
 #### Discussion
 If we want to mutate a property of a Matrix instance after it has been created, we must say so when creating the instance. We say that by wrapping an initial value in a `cell` whose property `input?` is a truthy value. 
 
-Two convenient API macros for this are `cI` and `cFn`, the latter being a cell that starts as formulaic just long enough to compute a value from other cells, after which it behaves exactly as an input cell.
+Two convenient API macros for this are `cI` and `cFn`, the latter being a cell that starts as a formula just long enough to compute a value from other cells, after which it behaves exactly as an input cell.
 
 This error arises if we specify a rule when coding the `make` of some instance, eg, `(make :ok-button :enabled? (cF (no-errors? me)))` and we then try to toggle that value imperatively. If this happens, we just have to decide if the imperative case can be expressed functionally in the rule. If not, declare it as an input cell:
 ```
 (make :ok-button :enabled? (cI false))
 ```
-...then imperatively decide when to execute `(mset! okbutton :enabled? true)`, and when to set it false.
+...then imperatively decide when to execute `(mset! okbutton :enabled? true)`, and when to set it back to false, at which point we are back to manual state management.
 
 ### MXAPI_COMPUTE_CYCLE_DETECTED
 In brief: while computing cell C', Matrix internals see that C' is in the middle of computing. i.e., some dependency of C' requires C' directly or indirectly.
