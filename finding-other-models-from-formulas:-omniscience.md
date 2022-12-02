@@ -11,12 +11,12 @@
 Navigation is easy because of the information available to a formula:
 
 * `me`, the model with the property the formula is computing;
-* every model has a property `.par` that is its sole parent node in the tree; and
-* every model has a property `.kids` that holds a vector of any children.
+* every model, other than the matrix root, has a property `.par` that is its sole parent node in the tree;
+* every model has a property `.kids` that holds a vector of zero or more children.
 
 ### navigation
 
-So now a formula can use any property of any model in the matrix, with the caveat that cycles are detected at run time and throw an error listing the cyclic path.
+So now a formula can use any property of any model in the matrix, with the caveat that cycles are detected at run time and throw an error listing the cyclic path of properties/models consulted.
 
 n.b. We anticipate eventually a use case where cycles are required. When such a use case arises, we can look at implementing an escape mechanism, such as a cycle handler function option on navigation utilities discussed below.
 
