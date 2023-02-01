@@ -6,4 +6,7 @@
   * [accessing other models from formulas](https://github.com/kennytilton/matrix/wiki/finding-other-models-from-formulas:-omniscience)
   * [observers](https://github.com/kennytilton/matrix/wiki/observers)
   * [observer state change](https://github.com/kennytilton/matrix/wiki/with-cc-macro)
+  * Utilities
+    * [Dag Dump (dag-dump tag cell)](https://github.com/kennytilton/matrix/wiki/DAG-Dump-Utility)
+
 
