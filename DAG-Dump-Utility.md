@@ -1,11 +1,11 @@
 # The MX DAG Dump Utility (dag-dump)
-Dumps the DAG starting from given node, forward/backward, driven by various parameters and callbacks.
+Dumps the Cell dependency DAG starting from a given node/cell, forward/backward, driven by various parameters and callbacks. Data flows forward from a cell to its `c-users`, and originates (backward) from the `c-useds` of a cell.
 
 ## Controlling dynamic vars
 | var | default | function |
 | --- | ------- | -------- |
 | *dag-depth* | 0 | How far we are, in number of edges, from the starting node. |
-| *dag-prn-len* | 5 |  How many edges, to users or callers0 to follow from one node. |
+| *dag-prn-len* | 5 |  How many edges, to users or callers, to follow from one node. |
 
 ## Output callbacks
 | var | default behavior | notes |
