@@ -18,11 +18,11 @@ ie, each of these might appear in the same code, with `md` as an alias for `t.ma
 ```
 ...or
 ```
-(md/make widget :enabled? (cF (nil? (mget me :errors))) 
+(md/make :enabled? (cF (nil? (mget me :errors))) 
 ```
 ...or
 ```
-(md/make widget :enabled? (cF (some-other-test me))
+(md/make :enabled? (cF (some-other-test me))
 ```
 So when sorting out a problem, when an error does not make sense, we must make sure we are looking at the right property of the right instance.
 
