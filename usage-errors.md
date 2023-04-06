@@ -8,21 +8,21 @@ First, a note about all these explications. Each will include something like "a 
 
 > Aside: this flexibility is how Matrix makes OO work: in Matrix, OO simply does not say as much, so we do not end up fighting OO. A _Matrix_ property such as `enabled?` still has a a clear _expression_ (can the user use the widget?), but its _derivation_ can be tailored to different instances.
 
-ie, each of these might appear in the same code:
+ie, each of these might appear in the same code, with `md` as an alias for `t.matrix.api`:
 ```
-(make :widget :enabled? true)
+(md/make :enabled? true)
 ```
 ...or:
 ```
-(make :widget :enabled? (cI false))
+(md/make :widget :enabled? (cI false))
 ```
 ...or
 ```
-(make widget :enabled? (cF (nil? (mget me :errors))) 
+(md/make widget :enabled? (cF (nil? (mget me :errors))) 
 ```
 ...or
 ```
-(make widget :enabled? (cF (some-other-test me))
+(md/make widget :enabled? (cF (some-other-test me))
 ```
 So when sorting out a problem, when an error does not make sense, we must make sure we are looking at the right property of the right instance.
 
