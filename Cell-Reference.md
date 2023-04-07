@@ -59,12 +59,13 @@ lazy | WIP. Possible values true (alias `:always`), `:until-asked` (then eager),
 async? | RSN. Eventually will process a future (in some form) produced by the formula in place, assuming the value nil until the async value is obtained, then `mset`ting that value into the cell as an external change to an input.  
 
 #### cF macros
+Here are some handy macros for formulaic properties of MX models:
 
 Macro | Description
 --- | :--
 cF | Syntax: `(cf _rule-body_)`. The rule body will have access to three anaphors: `me`, the model; `_cache`, the prior value, and `_cell`, the cell instance. On the first evaluation, the _cache will be `tiltontec.matrix.api/unbound`, currently `(gensym "unbound-cell-value")`.
 cF+ | Syntax: `(cF+ [ & _cell-options_ ] _rule-body_)`, where _cell-options_ are alternating keys and values.
-
+cFn | Syntax: `(cf _rule-body_)`. Equivalent to `(cF+ [:input? true] _rule_body)`.
 
 ## Appendix: Possibilities
 We collect here open items, or ideas worth exploring. The evolution of Cells has almost invariably been driven by actual application requirements, so not all possible features will be implemented when conceived in a vacuum. Instead, we record them here just to let folks know we have them on radar.
