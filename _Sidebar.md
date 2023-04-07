@@ -1,5 +1,6 @@
 * [Introduction](https://github.com/kennytilton/matrix/wiki/introduction)
 * API
+  * [Cell Reference](https://github.com/kennytilton/matrix/wiki/Cell-Reference)
   * [errors](https://github.com/kennytilton/matrix/wiki/usage-errors)
   * [making models](https://github.com/kennytilton/matrix/wiki/make)
   * [making cells](https://github.com/kennytilton/matrix/wiki/cells)
