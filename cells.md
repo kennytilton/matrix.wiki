@@ -35,9 +35,20 @@ Unlike a spreadsheet cell, MX cells can be assigned "watch" functions. These fir
 That describes the core cell behavior. Next we look at specific cell options and consider how each refines cell behavior.
 
 ### Input cell options
-RSN
+Here are the options expected/allowed by `make-cell`, the non-formulaic cell fabricator, with the more common options first:
 
+Option|Description
+--- | :---
+value | the initial value for the property. Default `nil`;
+watch | an optional function with signature `(fn [prop me new-value prior-value cell]...)`
+ephemeral? | if true, the cell value, after being set and propagated, is reset to nil _without_ propagating. This exists to support event-like state;
+on-quiesce | Optional. A function `(fn [cell]...)` to be called when a cell is being disconnected from the matrix
+unchanged-if | default is CLJ `=`. Optional function with signature (fn [new-value prior-value]...)
+prop | the property name. Optional. Default nil, but populated automatically by the model `make` function;
+input? | indicates if this value be altered by imperative code. Default true;
+debug | a keyword that can be used by the MX debug tools to filter tracing
 
+More RSN
 
 ## Appendix: Possibilities
 We collect here open items, or ideas worth exploring. The evolution of Cells has almost invariably been driven by actual application requirements, so not all possible features will be implemented when conceived in a vacuum. Instead, we record them here just to let folks know we have them on radar.
