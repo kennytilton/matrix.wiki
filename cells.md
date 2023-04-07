@@ -3,8 +3,8 @@ Speaking loosely, a _cell_ is a reactive property of a Matrix _model_. A model i
 
 A simple example involving just one model, where:
 * `make` produces the model map;
-* `cI` produces an "I"nput cell we will be able to alter imperatively;
-* `cF` produces a "F"ormulaic cell; and
+* `cI` produces an "I"nput cell, whose value we will be able to alter imperatively;
+* `cF` produces a "F"ormulaic cell, which can compute its value using other cell values; and
 * `mget` and `mswap!` provide the expected functionality, integrated with the MX engine:
 
 ```clojure
@@ -48,7 +48,23 @@ prop | the property name. Optional. Default nil, but populated automatically by 
 input? | indicates if this value be altered by imperative code. Default true;
 debug | a keyword that can be used by the MX debug tools to filter tracing
 
-More RSN
+### Formulaic cell options
+Same as for input cells, with these additions:
+
+Option|Description
+--- | :---
+rule | aka "formula". A function `(fn [cell] ...)` to compute the property value. See below for `cF` macros that unpack the cell usefully.
+input? | Default false. If true, the formula is evaluated exactly once, without establishing dependencies, and then can be altered as if it were an input cell. This is needed where a cell destined to be an input requires initialization from other run-time state. Analog is an OO class constructor function initializing an instance based on other instance parameters.
+lazy | WIP. Possible values true (alias `:always`), `:until-asked` (then eager), `:once-asked` (before then eager), false/nil.
+async? | RSN. Eventually will process a future (in some form) produced by the formula in place, assuming the value nil until the async value is obtained, then `mset`ting that value into the cell as an external change to an input.  
+
+#### cF macros
+
+Macro | Description
+--- | :--
+cF | Syntax: `(cf _rule-body_)`. The rule body will have access to three anaphors: `me`, the model; `_cache`, the prior value, and `_cell`, the cell instance. On the first evaluation, the _cache will be `tiltontec.matrix.api/unbound`, currently `(gensym "unbound-cell-value")`.
+cF+ | Syntax: `(cF+ [ & _cell-options_ ] _rule-body_)`, where _cell-options_ are alternating keys and values.
+
 
 ## Appendix: Possibilities
 We collect here open items, or ideas worth exploring. The evolution of Cells has almost invariably been driven by actual application requirements, so not all possible features will be implemented when conceived in a vacuum. Instead, we record them here just to let folks know we have them on radar.
