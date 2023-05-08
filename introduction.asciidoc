@@ -6,7 +6,7 @@
 == preface
 This document will help the curious decide if they want to try programming Matrix-powered front ends.
 
-We describe the Matrix reactive engine just enough to motivate the developer experience we find so productive, and share a bit of code from a demo project, https://github.com/kennytilton/matrix/tree/main/cljs/rxtrak[rxTrak].
+We describe the Matrix reactive engine just enough to motivate the developer experience we find so productive, and share a bit of code from a demo project, https://github.com/kennytilton/matrix/tree/main/cljc/rxtrak[rxTrak].
 
 === availability
 Matrix began as Common Lisp https://tilton.medium.com/the-cells-manifesto-b21ed10329f0[Cells], and has now been ported to Clojure/ClojureScript, native JavaScript, and ClojureDart. 
