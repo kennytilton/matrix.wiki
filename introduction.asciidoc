@@ -267,7 +267,7 @@ We did rxTrak so we could include two async features:
 * a timer so we can keep an eye on refill dates; and
 * an XHR look-up of each medication on an https://pubmed.ncbi.nlm.nih.gov/29952714/[NIH adverse events database].
 
-By the way, our https://github.com/kennytilton/matrix/tree/main/cljs/mxxhr[mxXHR] add-on to Matrix is a good example of how to make reactive something that is not reactive, XHRs. This so-called "wrapping" process is straightforward once one is comfortable with Matrix.
+By the way, our https://github.com/kennytilton/matrix/tree/main/cljc/mxxhr[mxXHR] add-on to Matrix is a good example of how to make reactive something that is not reactive, XHRs. This so-called "wrapping" process is straightforward once one is comfortable with Matrix.
 
 We will be extending this section with code examples RSN.
 
