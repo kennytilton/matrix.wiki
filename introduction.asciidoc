@@ -260,7 +260,7 @@ Reactivity is a contagious paradigm, and Matrix encourages its spread.
 
 pass:[[WIP]]
 
-Our demo project for Matrix will be https://github.com/kennytilton/matrix/tree/main/cljs/rxtrak[rxTrak], the https://todomvc.com/[TodoMVC] classic converted to a personal medication tracking application.
+Our demo project for Matrix will be https://github.com/kennytilton/web-mx-sampler/tree/main/src/tiltontec/example/rxtrak[rxTrak], the https://todomvc.com/[TodoMVC] classic converted to a personal medication tracking application.
 
 We did rxTrak so we could include two async features:
 
